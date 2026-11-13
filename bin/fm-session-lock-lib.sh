@@ -37,7 +37,11 @@ unset _FM_SESSION_LOCK_LIB_DIR
 # claim ompd, comp, or unrelated antigravity commands.
 # agy's sandbox-init `exe` name is owned by bin/fm-agy-process-lib.sh.
 # omp's own daemon workers share that name and are excluded by fm_omp_daemon_worker below.
-FM_HARNESS_RE='claude|codex|opencode|grok|kimi|^pi$|^pi-signed$|^omp$|^agy$|^antigravity$'
+# mimo is unanchored like opencode: the agent binary's comm is
+# `.mimocode` (verified, MiMoCode 0.1.15), and the node wrapper launcher is
+# `node .../bin/mimo`.
+FM_HARNESS_RE='claude|codex|opencode|grok|kimi|mimo|^pi$|^pi-signed$|^omp$|^agy$|^antigravity$'
+
 
 # True when full argument string $1 is one of omp's daemon worker processes
 # (`omp __omp_worker_daemon_broker`, `omp __omp_worker_mnemopi_embed`, ...):
@@ -68,7 +72,7 @@ fm_omp_daemon_worker() {  # <args>
 # FM_HARNESS_RE. Used only for the stricter path evidence below, where the
 # loose regex would also match ordinary firstmate paths such as
 # bin/fm-claude-stop-autoarm.sh.
-FM_HARNESS_NAMES=(claude codex opencode grok kimi pi-signed pi omp agy)
+FM_HARNESS_NAMES=(claude codex opencode grok kimi pi-signed pi omp agy mimo)
 
 # Print the exact harness name carried by executable path $1 - its own basename
 # or any directory component - or return 1. One named install tree that carries
