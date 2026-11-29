@@ -23,13 +23,15 @@
 .flow{gap:11px}
 .node{min-height:0;padding:11px 14px}
 .detail{margin-top:20px;padding:18px 21px}
-/* Multi-column flow variants: row-major, tighter gap, horizontal right-arrow between cards, no trailing arrow */
+/* Multi-column flow variants: row-major plain card grids, arrow-free.
+   Arrow connectors are reserved for single-column ordered flows; non-flow content
+   (side-by-side options, unordered lists, comparisons, dashboards, reference grids)
+   must copy this arrowless grid shape. */
+.flow.cols .node:after,.flow.cols3 .node:after{display:none}
 @media(min-width:701px){
 .flow.cols,.flow.cols3{gap:14px 26px}
 .flow.cols{grid-template-columns:repeat(2,1fr)}
 .flow.cols3{grid-template-columns:repeat(3,1fr)}
-.flow.cols .node:after,.flow.cols3 .node:after{content:'→';bottom:auto;left:auto;top:50%;right:-20px;transform:translateY(-50%)}
-.flow.cols .node:nth-child(2n):after,.flow.cols3 .node:nth-child(3n):after{display:none}
 }
 @media(max-width:700px){.flow.cols,.flow.cols3{grid-template-columns:1fr}}
 /* Navy banner header: wordmark + uppercase charte tag */
@@ -99,10 +101,11 @@
     <h2>Right column heading</h2>
     <p>Short column intro.</p>
     <div class="flow cols3">
+      <!-- Arrowless multi-col grid: copy this shape for parallel or unordered items. -->
       <div class="node">
         <div class="role">Step</div>
         <h3>Parallel step</h3>
-        <p>.flow.cols3 lays cards three-up, row-major, with right-arrow connectors.</p>
+        <p>.flow.cols3 lays cards three-up, row-major, as a plain arrow-free grid.</p>
       </div>
       <div class="node error">
         <div class="role">Error</div>
