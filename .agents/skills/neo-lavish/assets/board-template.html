@@ -14,10 +14,42 @@
 .compare{display:grid;grid-template-columns:1fr 1fr;gap:44px;position:relative}.compare:before{content:'';position:absolute;left:50%;top:8px;bottom:0;border-left:1px solid var(--line)}.col h2{font-size:24px;color:var(--blue);margin:0 0 4px;font-weight:600}.col.with h2{color:var(--purple)}.col>p{margin:0 0 18px;color:var(--muted);font-size:14px}.flow{display:grid;gap:13px}.node{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:12px;background:#fff;min-height:117px;padding:14px 17px;position:relative;transition:opacity .25s,transform .25s,box-shadow .25s,border-color .25s}.node:after{content:'↓';position:absolute;bottom:-17px;left:24px;color:#a4aec3;z-index:1}.node:last-child:after{display:none}.node.ai{border-left-color:var(--purple);background:var(--purple-bg)}.node.human{background:var(--blue-bg);border-left-color:var(--blue)}.node h3{font-size:17px;line-height:1.4;margin:0 0 6px;color:var(--blue);font-weight:600}.node.ai h3{color:var(--purple)}.node p{margin:0;font-size:14px}.role{font-size:10px;letter-spacing:.06em;font-weight:600;text-transform:uppercase;margin-bottom:6px;color:var(--blue)}.ai .role{color:var(--purple)}.with .node{min-height:117px}.node.current{box-shadow:0 0 0 2px var(--blue),0 7px 22px #05174212;transform:translateY(-1px)}.node.ai.current{box-shadow:0 0 0 2px var(--purple),0 7px 22px #664fff15}.guided .node.future{opacity:.38}.guided .node.complete{opacity:.78}.agents{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.agent{border:1px solid #cfc7ff;border-radius:9px;background:#fff;padding:9px 7px;text-align:left;color:var(--purple);transition:transform .16s,box-shadow .16s}.agent:hover{transform:translateY(-3px);box-shadow:0 6px 15px #664fff16}.agent svg{width:26px;height:26px;vertical-align:middle}.agent b{display:block;font-size:12px;margin-top:5px}.agent span{font-size:10px;color:var(--muted);display:block;line-height:1.4;margin-top:3px}.agent.selected{outline:2px solid var(--purple)}.robot{width:24px;height:24px;vertical-align:middle;margin-right:7px;flex-shrink:0}.review{margin-top:10px;padding-top:8px;border-top:1px solid #d8d0ff;font-size:12px;color:var(--purple)}.human-main{border:2px solid var(--blue);border-left-width:5px}.human-main h3{font-size:19px}.human-main p+p{margin-top:7px}.approved{color:var(--blue);margin-top:7px!important;font-size:12px!important}.status{position:absolute;right:13px;top:13px;font-size:10px;color:var(--muted)}
 .detail{margin-top:26px;display:grid;grid-template-columns:1.1fr 1fr;gap:26px;background:var(--navy);border-radius:14px;color:#fff;padding:24px 27px}.detail h2{font-size:20px;margin:0 0 10px;color:#ccdeff}.detail h3{font-size:13px;color:#c9c1ff;margin:0 0 7px}.detail p{margin:0;font-size:14px}.detail p+p{margin-top:10px}.detail .value{border-left:1px solid #ffffff30;padding-left:25px}.choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.choices button{font-size:12px;padding:6px 12px;background:#ffffff10;border-color:#ffffff35;color:#fff}.choices button.selected{background:#ccdeff;color:var(--navy)}.decision-result{font-size:12px!important;margin-top:10px!important;color:#ccdeff}.benefit{margin:24px 0;background:var(--blue-bg);padding:19px 23px;border-radius:12px;color:var(--blue)}.benefit strong{font-size:21px;font-weight:600}.benefit p{margin:5px 0 0;font-size:14px}.more{display:grid;grid-template-columns:1fr 1fr;gap:18px}details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 17px}summary{font-weight:600;cursor:pointer}details p,details li{font-size:13px}details ul{padding-left:20px}footer{margin-top:24px;color:var(--muted);font-size:11px;line-height:1.6}.hint{font-size:12px;color:var(--muted);margin-top:8px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:1000px){.wrap{padding:22px}.compare{gap:26px}.detail{grid-template-columns:1fr}.detail .value{padding:18px 0 0;border-left:0;border-top:1px solid #ffffff30}.agents{grid-template-columns:1fr}.agent b,.agent span{display:inline;margin-left:6px}.legend{margin-left:0}.more{grid-template-columns:1fr}}@media(max-width:700px){header img{width:100px}.compare{grid-template-columns:1fr}.compare:before{display:none}.steps button{font-size:10px;padding:7px 3px}.steps button strong{font-size:10px}.col>p{max-width:100%}.agents{grid-template-columns:repeat(3,1fr)}.agent b,.agent span{display:block;margin-left:0}.guided .node.future{opacity:.65}}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}@media print{body{background:#fff}.toolbar,.steps,.choices,.hint{display:none}.wrap{max-width:none;padding:0}.guided .node.future,.guided .node.complete{opacity:1}.node{break-inside:avoid}.detail{background:#edf4ff;color:#051742}.detail h2,.detail h3{color:#0055ff}.more{display:block}}
 
+/* === neo-lavish charte deltas (captain board review) - extension layer above; do not edit the verbatim charte block above === */
+:root{--red:#ff5252;--red-bg:#ffecec;--ok:#0a7d33;--ok-bg:#e9f9ef;--warn:#8a5a00;--warn-bg:#fff6e0}
+/* Compact paddings are the default */
+.wrap{padding:18px 22px 34px}
+.context{margin:16px 0 12px;padding:10px 15px}
+.toolbar{margin:14px 0}
+.flow{gap:11px}
+.node{min-height:0;padding:11px 14px}
+.detail{margin-top:20px;padding:18px 21px}
+/* Multi-column flow variants: row-major, tighter gap, horizontal right-arrow between cards, no trailing arrow */
+@media(min-width:701px){
+.flow.cols,.flow.cols3{gap:14px 26px}
+.flow.cols{grid-template-columns:repeat(2,1fr)}
+.flow.cols3{grid-template-columns:repeat(3,1fr)}
+.flow.cols .node:after,.flow.cols3 .node:after{content:'→';bottom:auto;left:auto;top:50%;right:-20px;transform:translateY(-50%)}
+.flow.cols .node:nth-child(2n):after,.flow.cols3 .node:nth-child(3n):after{display:none}
+}
+@media(max-width:700px){.flow.cols,.flow.cols3{grid-template-columns:1fr}}
+/* Navy banner header: wordmark + uppercase charte tag */
+.banner{display:flex;align-items:center;gap:12px;background:var(--navy);color:#fff;border-radius:12px;padding:10px 16px;margin:0 0 14px}
+.banner .wordmark{font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+.banner .tag{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#ccdeff;font-weight:600}
+/* Status pills and error tiles */
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--navy)}
+.pill.ok{color:var(--ok);background:var(--ok-bg);border-color:#bfe8cd}
+.pill.warning{color:var(--warn);background:var(--warn-bg);border-color:#f0dca3}
+.pill.error{color:var(--red);background:var(--red-bg);border-color:#ffc2c2}
+.pill.info{color:var(--blue);background:var(--blue-bg);border-color:#c9dbff}
+.node.error{border-left-color:var(--red);background:var(--red-bg)}
+.node.error h3{color:var(--red)}
 </style>
 </head>
 <body>
 <div class="wrap">
+<!-- Optional navy banner header: wordmark + uppercase charte tag. Delete when the plain header reads better. -->
+<div class="banner"><span class="wordmark">Neosoft</span><span class="tag">Charte review board</span></div>
 <header>
   <div>
     <h1>Board title</h1>
@@ -32,6 +64,13 @@
     <span><i class="dot"></i> Human</span>
     <span><i class="dot ai"></i> AI</span>
   </div>
+</div>
+<!-- Status pills: match the pill to the verdict - ok / warning / error / info. -->
+<div class="toolbar">
+  <span class="pill ok">Passes</span>
+  <span class="pill warning">Risks</span>
+  <span class="pill error">Rejects</span>
+  <span class="pill info">Context</span>
 </div>
 <!-- Plan shape: an ordered flow of node cards. Comparison shape: two .col columns side by side. Keep multi-column grids and the minimum vertical footprint. -->
 <div class="compare">
@@ -59,11 +98,16 @@
   <div class="col with">
     <h2>Right column heading</h2>
     <p>Short column intro.</p>
-    <div class="flow">
+    <div class="flow cols3">
       <div class="node">
         <div class="role">Step</div>
-        <h3>Step title</h3>
-        <p>Table and input shapes reuse these node cards in a grid instead of a flow.</p>
+        <h3>Parallel step</h3>
+        <p>.flow.cols3 lays cards three-up, row-major, with right-arrow connectors.</p>
+      </div>
+      <div class="node error">
+        <div class="role">Error</div>
+        <h3>Rejected step</h3>
+        <p>.node.error uses the red alert token for failures and rejects.</p>
       </div>
       <div class="node ai">
         <div class="role">Step</div>

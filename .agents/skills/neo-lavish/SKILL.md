@@ -20,6 +20,9 @@ Never read or depend on a home's gitignored `data/style-neo-example.html`; the t
 1. Read the target report or data.
 2. Copy `assets/board-template.html` to a scratch location - a temp directory or the task's output directory - and fill the copy in; never link the template file itself into the board and never write the board into a tracked project tree.
 3. Choose the layout shape that fits the content: a plan reads as an ordered `.flow` of node cards, a comparison as two `.compare` columns, a table or criteria set as a grid of node cards, and an input or decision ask as a `.detail` decision panel with choices.
+4. For compact boards with parallel steps, use the multi-column flow variants the template ships - `.flow.cols` (2-up) and `.flow.cols3` (3-up), row-major with horizontal right-arrow connectors and no trailing arrow - and keep the single-column flow for strictly ordered steps.
+5. Fill the board with the report's content using the charte component classes already present in the template, and drop or add cards so the board carries exactly the report's content.
+6. Keep the layout compact: the template's compact paddings are the default, so prefer multi-column grids and the minimum vertical footprint that stays readable.
 4. Fill the board with the report's content using the charte component classes already present in the template, and drop or add cards so the board carries exactly the report's content.
 5. Keep the layout compact: prefer multi-column grids and the minimum vertical footprint that stays readable.
 
@@ -35,6 +38,9 @@ Never read or depend on a home's gitignored `data/style-neo-example.html`; the t
 - Legend dots are blue for human and purple for AI.
 - Interactive cards lift on hover.
 - Keep the responsive breakpoints at 1000px and 700px, the `prefers-reduced-motion` kill-switch, and the print styles from the template intact.
+- `--red` (#ff5252) is the alert/error color: use it for error and reject pills and tiles (`.pill.error`, `.node.error`), never as decoration.
+- An optional navy `.banner` header pattern carries the NEOSOFT wordmark plus an uppercase charte tag above the board.
+- Match status calls to the palette: `.pill.ok` for passes and approvals, `.pill.warning` for caveats and risks, `.pill.error` for failures and rejects, `.pill.info` for neutral context; the pill colors live in the template's delta layer.
 
 ## Serving and feedback
 
