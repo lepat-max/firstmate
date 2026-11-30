@@ -336,6 +336,9 @@ test_launch_creates_uploads_and_boots_once() {
   assert_contains "$(cat "$log")" "fm-safe-agent-crew-boot.sh" "the launch must upload the boot wrapper"
   assert_contains "$(cat "$log")" "boot.md" "the launch must upload the boot record"
   assert_contains "$(cat "$log")" "safe-agent-crew-boot" "the launch must exec the boot wrapper"
+  if grep -q -e '--provider' "$log"; then
+    fail "a launch without a configured provider must not attach one"
+  fi
   [ -s "$exchange/sandbox-name" ] || fail "the launch must record the sandbox name for the stop primitive"
   pass "fm-safe-agent-crew.sh: launch creates, uploads, and boots the crew with the four binds and the task env"
 }
@@ -384,6 +387,48 @@ test_launch_reattaches_to_a_persisted_sandbox() {
   fi
   assert_contains "$(cat "$log")" "safe-agent-crew-boot" "a resume launch must still exec the boot wrapper"
   pass "fm-safe-agent-crew.sh: a persisted sandbox reattaches without a second create"
+}
+
+test_launch_attaches_the_configured_provider() {
+  local rec id wt out rc fakebin log exchange
+  id="sa-provider-$$"
+  rec=$(make_safe_agent_case provider "$id")
+  read_safe_agent_case "$rec"
+  fakebin=$(make_safe_agent_fakebin "$CASE_DIR/fake")
+  log="$CASE_DIR/openshell.log"
+  wt="$CASE_DIR/repo"
+  git init -q "$wt"
+  ( cd "$wt" && git -c user.email=t@t -c user.name=t commit -q --allow-empty -m init )
+  exchange="$CASE_DIR/exchange/fm-$id"
+  mkdir -p "$exchange"
+  { date -u '+%Y-%m-%dT%H:%M:%SZ'; printf 'Fix the thing.\n'; } >"$exchange/boot.md"
+  # A configured provider: the create must attach it with --provider (the
+  # gateway's credential transport - the attach injects the provider's
+  # credential env keys into the sandbox; no credential value ever travels
+  # through --env, an argument, or a log), and the seeded crew runtime config
+  # must still upload through the same provider's credential-key names.
+  {
+    printf 'FM_BACKEND_SANDBOX_PROVIDER=neogen\n'
+    printf 'FM_BACKEND_SANDBOX_MODEL_ENDPOINT=model.example.test\n'
+    printf 'FM_BACKEND_SANDBOX_MODEL_BASE_URL=https://model.example.test/api\n'
+  } >> "$HOME_DIR/config/safe-agent-sandbox-env"
+  printf '{\n  "model": "neogen/test-model"\n}\n' > "$HOME_DIR/config/safe-agent-crew-mimocode.json"
+  rc=0
+  out=$(FM_HOME="$HOME_DIR" FM_FAKE_OPENSHELL_LOG="$log" \
+    FM_FAKE_SANDBOX_STATE="$CASE_DIR/sandbox.state" \
+    PATH="$fakebin:$FM_TEST_BASE_PATH" \
+    "$DRIVER" launch "fm-$id" "$wt" 2>&1) || rc=$?
+  expect_code 0 "$rc" "a launch with a configured provider must succeed"
+  assert_contains "$(cat "$log")" "--provider neogen" "the create must attach the configured provider"
+  # The credential key NAMES are resolved through the registry and the seeded
+  # crew runtime config is uploaded as the profile - while no credential VALUE
+  # ever travels as a CLI argument (the log is the argument record).
+  assert_contains "$(cat "$log")" "provider get neogen" "the launch must resolve the attached provider's credential key names through the registry"
+  assert_contains "$(cat "$log")" "fm-safe-agent-seed." "the launch must upload the seeded crew config, not the plain profile"
+  if grep -q 'FAKE_PROVIDER_KEY=' "$log"; then
+    fail "no credential value may ever appear in a logged CLI invocation"
+  fi
+  pass "fm-safe-agent-crew.sh: launch attaches the configured provider at create"
 }
 
 test_stop_is_an_idempotent_sandbox_delete() {
@@ -720,6 +765,7 @@ test_verify_accepts_the_validated_stack
 test_launch_creates_uploads_and_boots_once
 test_launch_refuses_a_missing_boot_record
 test_launch_reattaches_to_a_persisted_sandbox
+test_launch_attaches_the_configured_provider
 test_stop_is_an_idempotent_sandbox_delete
 test_state_reports_missing_without_guessing
 test_spawn_writes_the_boot_record_and_launches_the_driver

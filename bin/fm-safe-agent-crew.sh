@@ -552,7 +552,7 @@ fm_safe_agent_main() {
         echo "safe-agent: reattaching to persisted sandbox $name (the boot record re-runs as the crew's instruction)"
       fi
       if [ "$resume" -eq 0 ]; then
-        local driver_config git_env_line
+        local driver_config git_env_line provider provider_args=()
         driver_config=$(fm_safe_agent_driver_config_json "$worktree" "$label") || return 1
         create_envs=(
           --env "SAFE_AGENT_CREW_TASK=$label"
@@ -563,10 +563,22 @@ fm_safe_agent_main() {
         while IFS= read -r git_env_line; do
           create_envs+=(--env "$git_env_line")
         done < <(fm_safe_agent_git_env_values "$worktree" "$label")
+        # The provider attach is the credential transport: --provider binds the
+        # configured provider's credential keys into the sandbox env at create
+        # (live-verified: the gateway injects the attached provider's credential
+        # env keys into the sandbox; values are resolved by the gateway, never
+        # passed as --env or CLI arguments). Without it the crew's model calls
+        # 401 for the whole budget - the registry holds the credential but the
+        # sandbox never receives the key (the first real dispatch finding).
+        provider=$(fm_safe_agent_config_get PROVIDER)
+        if [ -n "$provider" ]; then
+          provider_args=(--provider "$provider")
+        fi
         if ! "$(fm_safe_agent_openshell)" sandbox create \
           --name "$name" \
           --from "$(fm_safe_agent_config_get IMAGE)" \
           --policy "$(fm_safe_agent_config_get POLICY)" \
+          "${provider_args[@]}" \
           "${create_envs[@]}" \
           --driver-config-json "$driver_config" \
           --label "openshell.ai/sandbox-attachable=true" \
