@@ -54,6 +54,10 @@
 # IMAGE, POLICY, EXCHANGE_ROOT, SCRATCH_ROOT; the crew runtime permission
 # profile config/safe-agent-crew-mimocode.json is required too (the
 # zero-prompt posture). Missing values refuse with that remediation.
+# Optional: FM_BACKEND_SANDBOX_READONLY_MOUNTS, whitespace-separated
+# <host-source>:<sandbox-target> pairs bound READ-ONLY into every crew
+# sandbox (an SDK or package cache the image lacks; each target must also be
+# declared in the crew policy's filesystem_policy.read_only).
 #
 # The in-sandbox crew runtime is the delegate image's headless form
 # `mimo run --format <fmt> "<prompt>"`, one run per record: the boot record is
@@ -294,6 +298,84 @@ fm_safe_agent_json_string() {
   printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
 }
 
+# fm_safe_agent_readonly_mount_pairs: the configured extra READ-ONLY host bind
+# mounts (FM_BACKEND_SANDBOX_READONLY_MOUNTS: whitespace-separated
+# <host-source>:<sandbox-target> pairs, e.g. an SDK or package cache the image
+# lacks). Prints one "source target" line per pair. Each source must be an
+# absolute, existing host path (a missing source would be silently
+# auto-created INSIDE the docker VM - the container-local state this dispatch
+# must never fall back to), and each target must live under /sandbox/ (never
+# /sandbox itself, which would shadow every bound path). No credential value
+# ever travels through this key: it carries paths only.
+fm_safe_agent_readonly_mount_pairs() {
+  local raw pair src tgt seen_targets
+  raw=$(fm_safe_agent_config_get READONLY_MOUNTS) || return 1
+  [ -n "$raw" ] || return 0
+  seen_targets=" /sandbox/worktree /sandbox/exchange /sandbox/scratch /sandbox/gitcommon"
+  for pair in $raw; do
+    case $pair in
+      *:*) src=${pair%%:*} tgt=${pair#*:} ;;
+      *)
+        echo "error: safe-agent driver config: read-only mount pair '$pair' is not <host-source>:<sandbox-target>" >&2
+        return 1 ;;
+    esac
+    case $src in
+      /*) ;;
+      *)
+        echo "error: safe-agent driver config: read-only mount source must be an absolute host path, got '$src'" >&2
+        return 1 ;;
+    esac
+    if [ ! -e "$src" ]; then
+      echo "error: safe-agent driver config: read-only mount source $src does not exist (docker would silently auto-create it inside the VM); remediation: fix FM_BACKEND_SANDBOX_READONLY_MOUNTS or create the path" >&2
+      return 1
+    fi
+    case $tgt in
+      /sandbox|/sandbox/*) ;;
+      *)
+        echo "error: safe-agent driver config: read-only mount target must be under /sandbox/, got '$tgt'" >&2
+        return 1 ;;
+    esac
+    case $tgt in
+      /sandbox) 
+        echo "error: safe-agent driver config: read-only mount target /sandbox would shadow every bound path" >&2
+        return 1 ;;
+    esac
+    case $seen_targets in
+      *" $tgt "*)
+        echo "error: safe-agent driver config: read-only mount target $tgt duplicates a bound path" >&2
+        return 1 ;;
+    esac
+    seen_targets="$seen_targets $tgt"
+    printf '%s %s\n' "$src" "$tgt"
+  done
+}
+
+# fm_safe_agent_policy_declares_readonly <policy-file> <target>: whether the
+# crew policy declares <target> in filesystem_policy.read_only. A bind target
+# the policy does not declare is inaccessible under the deny-by-default
+# filesystem policy (and a read-write declaration would defeat the read-only
+# posture), so the launch refuses on an undeclared target with the policy edit
+# as its remediation - the same posture as the gitcommon bind addition.
+fm_safe_agent_policy_declares_readonly() {  # <policy-file> <target>
+  local policy=$1 target=$2
+  [ -f "$policy" ] || {
+    echo "error: safe-agent driver config: crew policy $policy not found; cannot verify the read-only mount declarations" >&2
+    return 1
+  }
+  awk -v t="$target" '
+    /^  read_only:/ { in_ro = 1; next }
+    in_ro && /^  [^ ]/ { in_ro = 0 }
+    in_ro {
+      p = $0
+      sub(/^[ ]*-[ ]*/, "", p)
+      sub(/[ ]*#.*$/, "", p)
+      gsub(/[ \t]+$/, "", p)
+      if (p == t) found = 1
+    }
+    END { if (found) exit 0; exit 1 }
+  ' "$policy"
+}
+
 # fm_safe_agent_driver_config_json <worktree> <label>: the --driver-config-json
 # value the create passes - the task worktree at /sandbox/worktree/<label>
 # (below the image's workspace root, which itself refuses a mount), the
@@ -304,6 +386,7 @@ fm_safe_agent_json_string() {
 # state this dispatch must never fall back to.
 fm_safe_agent_driver_config_json() {  # <worktree> <label>
   local wt=$1 label=$2 ex sc gitdir wt_target je_wt je_target je_ex je_sc je_git
+  local ro_src ro_tgt ro_json="" je_ro_src je_ro_tgt policy
   wt_target="/sandbox/worktree/$label"
   ex=$(fm_safe_agent_config_get EXCHANGE_ROOT) || return 1
   sc=$(fm_safe_agent_config_get SCRATCH_ROOT) || return 1
@@ -325,8 +408,25 @@ fm_safe_agent_driver_config_json() {  # <worktree> <label>
   je_ex=$(fm_safe_agent_json_string "$ex") || return 1
   je_sc=$(fm_safe_agent_json_string "$sc") || return 1
   je_git=$(fm_safe_agent_json_string "$gitdir") || return 1
-  printf '{"docker":{"mounts":[{"type":"bind","source":"%s","target":"%s","read_only":false},{"type":"bind","source":"%s","target":"/sandbox/exchange","read_only":false},{"type":"bind","source":"%s","target":"/sandbox/scratch","read_only":false},{"type":"bind","source":"%s","target":"/sandbox/gitcommon","read_only":false}]}}' \
-    "$je_wt" "$je_target" "$je_ex" "$je_sc" "$je_git"
+  # The extra read-only mounts: each target must also be declared in the crew
+  # policy's filesystem_policy.read_only - a target the deny-by-default
+  # filesystem policy does not declare is inaccessible to the crew, so an
+  # undeclared one refuses at launch with the policy edit as its remediation.
+  policy=$(fm_safe_agent_config_get POLICY)
+  while IFS= read -r ro_line; do
+    [ -n "$ro_line" ] || continue
+    ro_src=${ro_line% *}
+    ro_tgt=${ro_line#* }
+    if [ -n "$policy" ] && ! fm_safe_agent_policy_declares_readonly "$policy" "$ro_tgt"; then
+      echo "error: safe-agent driver config: read-only mount target $ro_tgt is not declared in the crew policy's filesystem_policy.read_only ($policy); remediation: add '$ro_tgt' to that list (targets under /sandbox/ only) and re-run safe-agent up" >&2
+      return 1
+    fi
+    je_ro_src=$(fm_safe_agent_json_string "$ro_src") || return 1
+    je_ro_tgt=$(fm_safe_agent_json_string "$ro_tgt") || return 1
+    ro_json="$ro_json,{\"type\":\"bind\",\"source\":\"$je_ro_src\",\"target\":\"$je_ro_tgt\",\"read_only\":true}"
+  done < <(fm_safe_agent_readonly_mount_pairs) 
+  printf '{"docker":{"mounts":[{"type":"bind","source":"%s","target":"%s","read_only":false},{"type":"bind","source":"%s","target":"/sandbox/exchange","read_only":false},{"type":"bind","source":"%s","target":"/sandbox/scratch","read_only":false},{"type":"bind","source":"%s","target":"/sandbox/gitcommon","read_only":false}%s]}}' \
+    "$je_wt" "$je_target" "$je_ex" "$je_sc" "$je_git" "$ro_json"
 }
 
 # fm_safe_agent_git_common_dir <worktree>: the absolute git common dir that
