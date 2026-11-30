@@ -431,6 +431,117 @@ test_launch_attaches_the_configured_provider() {
   pass "fm-safe-agent-crew.sh: launch attaches the configured provider at create"
 }
 
+make_readonly_mount_policy() {  # <policy-file> (declares the two .NET-style targets)
+  cat > "$1" <<'YAML'
+version: 1
+filesystem_policy:
+  include_workdir: false
+  read_only:
+    - /usr
+    - /sandbox/dotnet
+    - /sandbox/nuget-packages
+  read_write:
+    - /sandbox/worktree
+    - /sandbox/scratch
+YAML
+}
+
+test_launch_binds_configured_readonly_mounts() {
+  local rec id wt out rc fakebin log exchange
+  id="sa-romount-$$"
+  rec=$(make_safe_agent_case romount "$id")
+  read_safe_agent_case "$rec"
+  fakebin=$(make_safe_agent_fakebin "$CASE_DIR/fake")
+  log="$CASE_DIR/openshell.log"
+  wt="$CASE_DIR/repo"
+  git init -q "$wt"
+  ( cd "$wt" && git -c user.email=t@t -c user.name=t commit -q --allow-empty -m init )
+  exchange="$CASE_DIR/exchange/fm-$id"
+  mkdir -p "$exchange" "$CASE_DIR/dotnet" "$CASE_DIR/nuget"
+  { date -u '+%Y-%m-%dT%H:%M:%SZ'; printf 'Fix the thing.\n'; } >"$exchange/boot.md"
+  # A configured extra read-only mount list: each pair is bound into the
+  # docker mounts JSON with read_only true, and each target must already be
+  # declared in the crew policy's filesystem_policy.read_only. The line is
+  # single-quoted: the env file is shell-sourced, so an unquoted second pair
+  # would parse as a command.
+  printf "FM_BACKEND_SANDBOX_READONLY_MOUNTS='%s/dotnet:/sandbox/dotnet %s/nuget:/sandbox/nuget-packages'\n" \
+    "$CASE_DIR" "$CASE_DIR" >> "$HOME_DIR/config/safe-agent-sandbox-env"
+  make_readonly_mount_policy "$CASE_DIR/policy.json"
+  rc=0
+  out=$(FM_HOME="$HOME_DIR" FM_FAKE_OPENSHELL_LOG="$log" \
+    FM_FAKE_SANDBOX_STATE="$CASE_DIR/sandbox.state" \
+    PATH="$fakebin:$FM_TEST_BASE_PATH" \
+    "$DRIVER" launch "fm-$id" "$wt" 2>&1) || rc=$?
+  expect_code 0 "$rc" "a launch with declared read-only mounts must succeed"
+  assert_contains "$(cat "$log")" "\"source\":\"$CASE_DIR/dotnet\",\"target\":\"/sandbox/dotnet\",\"read_only\":true" "the create must bind the read-only SDK mount"
+  assert_contains "$(cat "$log")" "\"source\":\"$CASE_DIR/nuget\",\"target\":\"/sandbox/nuget-packages\",\"read_only\":true" "the create must bind the read-only package-cache mount"
+  pass "fm-safe-agent-crew.sh: launch binds configured read-only mounts into the create"
+}
+
+test_launch_refuses_an_undeclared_readonly_mount_target() {
+  local rec id wt out rc fakebin exchange
+  id="sa-romount-undecl-$$"
+  rec=$(make_safe_agent_case romountundecl "$id")
+  read_safe_agent_case "$rec"
+  fakebin=$(make_safe_agent_fakebin "$CASE_DIR/fake")
+  wt="$CASE_DIR/repo"
+  git init -q "$wt"
+  ( cd "$wt" && git -c user.email=t@t -c user.name=t commit -q --allow-empty -m init )
+  exchange="$CASE_DIR/exchange/fm-$id"
+  mkdir -p "$exchange" "$CASE_DIR/dotnet"
+  { date -u '+%Y-%m-%dT%H:%M:%SZ'; printf 'Fix the thing.\n'; } >"$exchange/boot.md"
+  printf "FM_BACKEND_SANDBOX_READONLY_MOUNTS='%s/dotnet:/sandbox/dotnet'\n" "$CASE_DIR" >> "$HOME_DIR/config/safe-agent-sandbox-env"
+  # The policy does not declare the target: the deny-by-default filesystem
+  # policy would make the mount inaccessible, so the launch refuses loudly.
+  printf 'version: 1\nfilesystem_policy:\n  read_only:\n    - /usr\n' > "$CASE_DIR/policy.json"
+  rc=0
+  out=$(FM_HOME="$HOME_DIR" PATH="$fakebin:$FM_TEST_BASE_PATH" \
+    "$DRIVER" launch "fm-$id" "$wt" 2>&1) || rc=$?
+  [ "$rc" -ne 0 ] || fail "a launch with an undeclared read-only mount target must refuse"
+  assert_contains "$out" "/sandbox/dotnet" "the refusal must name the undeclared target"
+  assert_contains "$out" "filesystem_policy.read_only" "the refusal must name the policy list"
+  assert_contains "$out" "remediation" "the refusal must be actionable"
+  pass "fm-safe-agent-crew.sh: launch refuses a read-only mount target the policy does not declare"
+}
+
+test_launch_refuses_an_invalid_readonly_mount_pair() {
+  local rec id wt out rc fakebin exchange
+  id="sa-romount-bad-$$"
+  rec=$(make_safe_agent_case romountbad "$id")
+  read_safe_agent_case "$rec"
+  fakebin=$(make_safe_agent_fakebin "$CASE_DIR/fake")
+  wt="$CASE_DIR/repo"
+  git init -q "$wt"
+  ( cd "$wt" && git -c user.email=t@t -c user.name=t commit -q --allow-empty -m init )
+  exchange="$CASE_DIR/exchange/fm-$id"
+  mkdir -p "$exchange" "$CASE_DIR/dotnet"
+  { date -u '+%Y-%m-%dT%H:%M:%SZ'; printf 'Fix the thing.\n'; } >"$exchange/boot.md"
+  make_readonly_mount_policy "$CASE_DIR/policy.json"
+  # A target outside /sandbox is refused: only /sandbox/ targets are bindable
+  # into the crew's declared filesystem policy.
+  printf "FM_BACKEND_SANDBOX_READONLY_MOUNTS='%s/dotnet:/opt/dotnet'\n" "$CASE_DIR" >> "$HOME_DIR/config/safe-agent-sandbox-env"
+  rc=0
+  out=$(FM_HOME="$HOME_DIR" PATH="$fakebin:$FM_TEST_BASE_PATH" \
+    "$DRIVER" launch "fm-$id" "$wt" 2>&1) || rc=$?
+  [ "$rc" -ne 0 ] || fail "a read-only mount target outside /sandbox must refuse"
+  assert_contains "$out" "under /sandbox/" "the refusal must name the /sandbox target constraint"
+  # A missing host source is refused too: docker would silently auto-create
+  # it inside the VM - the container-local state the dispatch never falls
+  # back to. The invalid pair above is replaced so this case exercises the
+  # missing-source refusal on its own.
+  {
+    grep -v READONLY_MOUNTS "$HOME_DIR/config/safe-agent-sandbox-env"
+    printf "FM_BACKEND_SANDBOX_READONLY_MOUNTS='%s/missing:/sandbox/other'\n" "$CASE_DIR"
+  } > "$HOME_DIR/config/safe-agent-sandbox-env.new" \
+    && mv "$HOME_DIR/config/safe-agent-sandbox-env.new" "$HOME_DIR/config/safe-agent-sandbox-env"
+  rc=0
+  out=$(FM_HOME="$HOME_DIR" PATH="$fakebin:$FM_TEST_BASE_PATH" \
+    "$DRIVER" launch "fm-$id" "$wt" 2>&1) || rc=$?
+  [ "$rc" -ne 0 ] || fail "a read-only mount with a missing host source must refuse"
+  assert_contains "$out" "does not exist" "the refusal must name the missing source"
+  pass "fm-safe-agent-crew.sh: launch refuses invalid read-only mount pairs with their remediations"
+}
+
 test_stop_is_an_idempotent_sandbox_delete() {
   local rec id out rc fakebin log
   id="sa-stop-$$"
@@ -766,6 +877,9 @@ test_launch_creates_uploads_and_boots_once
 test_launch_refuses_a_missing_boot_record
 test_launch_reattaches_to_a_persisted_sandbox
 test_launch_attaches_the_configured_provider
+test_launch_binds_configured_readonly_mounts
+test_launch_refuses_an_undeclared_readonly_mount_target
+test_launch_refuses_an_invalid_readonly_mount_pair
 test_stop_is_an_idempotent_sandbox_delete
 test_state_reports_missing_without_guessing
 test_spawn_writes_the_boot_record_and_launches_the_driver
