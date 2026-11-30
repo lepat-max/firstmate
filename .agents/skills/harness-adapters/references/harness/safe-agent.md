@@ -23,6 +23,8 @@ The launcher bootstrap owns the values: `config/safe-agent-sandbox-env` (written
 
 `bin/fm-spawn.sh` writes the boot record (line 1 the UTC timestamp, lines 2+ the launch brief with the sandboxed-worker role overlay that maps host paths to `/sandbox/*`) into the exchange before launch, then the pane launch runs the driver: sandbox create, wrapper and brief upload, the four binds (worktree, exchange, scratch, and the owning repository's git dir at `/sandbox/gitcommon`), the task env, and a foreground `sandbox exec --tty` boot. Git inside the sandbox works through the gitcommon bind plus the `GIT_DIR`/`GIT_COMMON_DIR`/`GIT_WORK_TREE` exports the wrapper derives from create-time env.
 
+When a model provider is configured (`FM_BACKEND_SANDBOX_PROVIDER`), the create attaches it with `--provider <name>`: the gateway binds the provider's credential env keys into the sandbox env itself (live-verified on 0.1.10: the attached provider's credential key arrives in the sandbox env; values are resolved gateway-side, never passed as `--env` or CLI arguments and never printed host-side). The seeded crew runtime config (dispatch_uploads) binds that same provider's key names to the model endpoint, so the crew's model calls authenticate through the attachment. A sandbox persisted by a pre-attachment launch carries no binding - stop it once and relaunch, which reattaches at the fresh create.
+
 Documented v1 limits: forge credential injection and worker-side push are out of scope - commits land in the task worktree and publication happens host-side - and the boot wrapper is headless-only (no TUI boot mode).
 
 ## Primary integration
