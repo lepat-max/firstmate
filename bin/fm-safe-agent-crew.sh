@@ -5,8 +5,11 @@
 # sandbox (the safe local coding agent stack, OpenShell >= 0.1.10 under colima).
 # bin/fm-spawn.sh types this driver into the task pane as the launch command;
 # the driver dispatches the crew into the sandbox and then keeps the pane
-# foreground on the streamed crew session (`sandbox exec --tty`), so the pane
-# stays alive and readable exactly like a TUI harness pane while the crew works.
+# foreground on the streamed crew session (`sandbox exec --tty`). By default
+# that session is the crew agent's interactive TUI (the agent TUI runs the
+# boot prompt in the sandbox console, exactly like a TUI harness pane); the
+# headless delegate stream (`mimo run --format json`) remains available as
+# the explicit opt-out (CREW_BOOT_MODE=headless).
 #
 # The isolation reference is the launcher's sandbox dispatch backend
 # (projects/safe-local-coding-agent launcher/firstmate/backends/sandbox.sh, the
@@ -58,13 +61,24 @@
 # <host-source>:<sandbox-target> pairs bound READ-ONLY into every crew
 # sandbox (an SDK or package cache the image lacks; each target must also be
 # declared in the crew policy's filesystem_policy.read_only).
+# Optional: FM_BACKEND_SANDBOX_CREW_BOOT_MODE, the crew boot surface -
+# `tui` (the default: the agent TUI runs the boot prompt in the sandbox
+# console foreground) or `headless` (the opt-out: the delegate stream
+# `mimo run --format <fmt>` per record). An unknown value refuses loudly at
+# launch. Optional: FM_BACKEND_SANDBOX_CREW_TUI_CMD, the TUI command the tui
+# boot mode launches (default: the first available of pi/mimo, pi first -
+# the compat-matrix-proven TUI); validated present in the sandbox at boot.
 #
-# The in-sandbox crew runtime is the delegate image's headless form
-# `mimo run --format <fmt> "<prompt>"`, one run per record: the boot record is
-# the boot prompt, and every steering record the exchange inbox accumulates
-# becomes one follow-up run (bin/fm-safe-agent-crew-boot.sh owns the in-sandbox
-# protocol; the exchange record formats it and the driver share are documented
-# in .agents/skills/harness-adapters/references/harness/safe-agent.md).
+# The in-sandbox crew runtime boots the task brief as its boot prompt and
+# then runs each steering record the exchange inbox accumulates as one
+# follow-up delegate run `mimo run --format <fmt> "<prompt>"`. In the default
+# tui boot mode the BOOT prompt is presented by the agent TUI in the console
+# foreground (the prompt travels by file/stdin, never inline as argv); the
+# steering drain and every exchange record (boot.md, status, output.log,
+# inbox/) are identical in both modes (bin/fm-safe-agent-crew-boot.sh owns
+# the in-sandbox protocol; the exchange record formats it and the driver
+# share are documented in
+# .agents/skills/harness-adapters/references/harness/safe-agent.md).
 #
 # Git inside the sandbox: a linked worktree's `.git` file names a gitdir that
 # lives outside the worktree bind, so the driver binds the owning repository's
@@ -653,13 +667,31 @@ fm_safe_agent_main() {
       fi
       if [ "$resume" -eq 0 ]; then
         local driver_config git_env_line provider provider_args=()
+        local boot_mode tui_cmd
+        # The crew boot surface: tui (the default - the agent TUI presents the
+        # boot prompt in the sandbox console foreground) or headless (the
+        # opt-out delegate stream). An unknown value refuses loudly BEFORE the
+        # create: a typoed mode must never silently degrade the dispatch.
+        boot_mode=$(fm_safe_agent_config_get CREW_BOOT_MODE tui)
+        case $boot_mode in
+          tui|headless) ;;
+          *)
+            echo "error: safe-agent launch: unknown crew boot mode '$boot_mode' (FM_BACKEND_SANDBOX_CREW_BOOT_MODE; tui or headless)" >&2
+            return 1 ;;
+        esac
         driver_config=$(fm_safe_agent_driver_config_json "$worktree" "$label") || return 1
         create_envs=(
           --env "SAFE_AGENT_CREW_TASK=$label"
           --env "SAFE_AGENT_CREW_FORMAT=$(fm_safe_agent_config_get CREW_FORMAT json)"
+          --env "SAFE_AGENT_CREW_BOOT_MODE=$boot_mode"
           --env "TMPDIR=/sandbox/scratch"
           --env "MIMOCODE_HOME=/sandbox/scratch/mimocode-home"
         )
+        # The TUI command override travels only when configured; unset, the
+        # boot wrapper auto-detects the agent TUI (pi first, then mimo). The
+        # wrapper validates the command exists in the sandbox at boot.
+        tui_cmd=$(fm_safe_agent_config_get CREW_TUI_CMD)
+        [ -n "$tui_cmd" ] && create_envs+=(--env "SAFE_AGENT_CREW_TUI_CMD=$tui_cmd")
         while IFS= read -r git_env_line; do
           create_envs+=(--env "$git_env_line")
         done < <(fm_safe_agent_git_env_values "$worktree" "$label")
