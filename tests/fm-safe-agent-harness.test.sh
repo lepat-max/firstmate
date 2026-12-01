@@ -542,6 +542,300 @@ test_launch_refuses_an_invalid_readonly_mount_pair() {
   pass "fm-safe-agent-crew.sh: launch refuses invalid read-only mount pairs with their remediations"
 }
 
+make_safe_agent_boot_case() {
+  local name=$1 id=$2 case_dir fakebin
+  case_dir="$TMP_ROOT/$name"
+  fakebin=$(fm_fakebin "$case_dir/fakebin")
+  mkdir -p "$case_dir/exchange/fm-$id/inbox" "$case_dir/scratch" "$case_dir/wtroot/fm-$id"
+  { date -u '+%Y-%m-%dT%H:%M:%SZ'; printf 'Fix the thing.\n'; } > "$case_dir/scratch/fm-$id-boot.md"
+  # The fake delegate runtime doubles as a TUI probe: `mimo run ...` is the
+  # headless delegate/steering run; any other invocation is a TUI boot, whose
+  # stdin is captured so the prompt transport is observable.
+  cat > "$fakebin/mimo" <<'SH'
+#!/usr/bin/env bash
+set -u
+log=${FM_FAKE_MIMO_LOG:?}
+if [ "${1:-}" = run ]; then
+  printf 'mimo-run: %s\n' "$*" >> "$log"
+  exit 0
+fi
+stdin=$(cat)
+printf 'mimo-tui: %s stdin=%s\n' "$*" "$stdin" >> "$log"
+exit 0
+SH
+  cat > "$fakebin/pi" <<'SH'
+#!/usr/bin/env bash
+set -u
+printf 'pi: %s\n' "$*" >> "${FM_FAKE_MIMO_LOG:?}"
+exit 0
+SH
+  chmod +x "$fakebin/mimo" "$fakebin/pi"
+  printf '%s\n' "$case_dir|$fakebin"
+}
+
+read_safe_agent_boot_record() {
+  IFS='|' read -r CASE_DIR FAKEBIN_DIR <<EOF
+$1
+EOF
+}
+
+run_safe_agent_boot() {
+  local case_dir=$1 fakebin=$2 id=$3
+  shift 3
+  FM_FAKE_MIMO_LOG="$case_dir/mimo.log" \
+    SAFE_AGENT_CREW_TASK_ROOT="$case_dir/exchange" \
+    SAFE_AGENT_CREW_WORKTREE_ROOT="$case_dir/wtroot" \
+    SAFE_AGENT_CREW_BOOT_FILE="$case_dir/scratch/fm-$id-boot.md" \
+    SAFE_AGENT_CREW_DRAIN_WAIT=1 SAFE_AGENT_CREW_POLL_INTERVAL=1 \
+    TMPDIR="$case_dir/scratch" \
+    PATH="$fakebin:$FM_TEST_BASE_PATH" \
+    "$ROOT/bin/fm-safe-agent-crew-boot.sh" "fm-$id" "$@"
+}
+
+test_boot_defaults_to_tui_with_the_pi_transport() {
+  local rec id out rc log
+  id="boot-tui-$$"
+  rec=$(make_safe_agent_boot_case boottui "$id")
+  read_safe_agent_boot_record "$rec"
+  : > "$CASE_DIR/mimo.log"
+  rc=0
+  out=$(run_safe_agent_boot "$CASE_DIR" "$FAKEBIN_DIR" "$id" 0 2>&1) || rc=$?
+  expect_code 0 "$rc" "a default boot must succeed in tui mode"
+  assert_contains "$(cat "$CASE_DIR/mimo.log")" "pi: @$CASE_DIR/scratch/crew-prompt.md" \
+    "the default tui boot must launch pi with the @file prompt transport"
+  assert_contains "$(cat "$CASE_DIR/scratch/crew-prompt.md")" "Fix the thing." \
+    "the TUI prompt file must carry the boot prompt"
+  if grep -q 'mimo-run:' "$CASE_DIR/mimo.log"; then
+    fail "a tui boot with no steering must not run the delegate stream"
+  fi
+  assert_contains "$(cat "$CASE_DIR/exchange/fm-$id/output.log")" "tui boot mode (pi)" \
+    "the output record must mark the tui boot"
+  case "$(sed -n '1p' "$CASE_DIR/exchange/fm-$id/status")" in
+    running*) ;;
+    *) fail "the boot must append status=running before the TUI" ;;
+  esac
+  case "$(sed -n '2p' "$CASE_DIR/exchange/fm-$id/status")" in
+    done*) ;;
+    *) fail "a successful tui boot must append status=done after the TUI exits" ;;
+  esac
+  pass "fm-safe-agent-crew-boot.sh: the default boot presents the prompt through the pi TUI"
+}
+
+test_boot_tui_mimo_override_delivers_the_prompt_by_stdin() {
+  local rec id out rc log
+  id="boot-tui-mimo-$$"
+  rec=$(make_safe_agent_boot_case boottuimimo "$id")
+  read_safe_agent_boot_record "$rec"
+  : > "$CASE_DIR/mimo.log"
+  rc=0
+  out=$(SAFE_AGENT_CREW_TUI_CMD=mimo \
+    run_safe_agent_boot "$CASE_DIR" "$FAKEBIN_DIR" "$id" 0 2>&1) || rc=$?
+  expect_code 0 "$rc" "a tui boot with the mimo override must succeed"
+  assert_contains "$(cat "$CASE_DIR/mimo.log")" "mimo-tui:  stdin=Fix the thing." \
+    "the mimo TUI must receive the boot prompt on stdin, never inline as argv"
+  pass "fm-safe-agent-crew-boot.sh: the mimo TUI receives the boot prompt by stdin"
+}
+
+test_boot_headless_opt_out_keeps_the_delegate_stream() {
+  local rec id out rc log
+  id="boot-headless-$$"
+  rec=$(make_safe_agent_boot_case bootheadless "$id")
+  read_safe_agent_boot_record "$rec"
+  : > "$CASE_DIR/mimo.log"
+  rc=0
+  out=$(SAFE_AGENT_CREW_BOOT_MODE=headless \
+    run_safe_agent_boot "$CASE_DIR" "$FAKEBIN_DIR" "$id" 0 2>&1) || rc=$?
+  expect_code 0 "$rc" "the headless opt-out boot must succeed"
+  assert_contains "$(cat "$CASE_DIR/mimo.log")" "mimo-run: run --format json Fix the thing." \
+    "the headless boot must run the delegate stream with the boot prompt"
+  if grep -q -e 'mimo-tui:' -e '^pi:' "$CASE_DIR/mimo.log"; then
+    fail "the headless opt-out must not launch a TUI"
+  fi
+  case "$(sed -n '2p' "$CASE_DIR/exchange/fm-$id/status")" in
+    done*) ;;
+    *) fail "a successful headless boot must append status=done" ;;
+  esac
+  pass "fm-safe-agent-crew-boot.sh: the headless opt-out keeps the delegate stream"
+}
+
+test_boot_refuses_an_unknown_boot_mode() {
+  local rec id out rc
+  id="boot-badmode-$$"
+  rec=$(make_safe_agent_boot_case bootbadmode "$id")
+  read_safe_agent_boot_record "$rec"
+  rc=0
+  out=$(SAFE_AGENT_CREW_BOOT_MODE=walrus \
+    run_safe_agent_boot "$CASE_DIR" "$FAKEBIN_DIR" "$id" 0 2>&1) || rc=$?
+  [ "$rc" -ne 0 ] || fail "an unknown boot mode must refuse loudly"
+  assert_contains "$out" "unknown SAFE_AGENT_CREW_BOOT_MODE" "the refusal must name the unknown mode"
+  [ ! -e "$CASE_DIR/exchange/fm-$id/status" ] \
+    || fail "an unknown boot mode must refuse before any status write"
+  pass "fm-safe-agent-crew-boot.sh: an unknown boot mode refuses before anything runs"
+}
+
+test_boot_tui_refuses_when_no_tui_exists() {
+  local rec id out rc
+  id="boot-notui-$$"
+  rec=$(make_safe_agent_boot_case bootnotui "$id")
+  read_safe_agent_boot_record "$rec"
+  # A PATH with no agent TUI of any kind (the base path's node dir carries the
+  # host's real mimo, so it is excluded here): the auto-detect must refuse
+  # loudly instead of silently headless-falling through a tui dispatch.
+  rc=0
+  out=$(FM_FAKE_MIMO_LOG="$CASE_DIR/mimo.log" \
+    SAFE_AGENT_CREW_TASK_ROOT="$CASE_DIR/exchange" \
+    SAFE_AGENT_CREW_WORKTREE_ROOT="$CASE_DIR/wtroot" \
+    SAFE_AGENT_CREW_BOOT_FILE="$CASE_DIR/scratch/fm-$id-boot.md" \
+    TMPDIR="$CASE_DIR/scratch" \
+    PATH="/usr/bin:/bin" \
+    "$ROOT/bin/fm-safe-agent-crew-boot.sh" "fm-$id" 0 2>&1) || rc=$?
+  [ "$rc" -ne 0 ] || fail "a tui boot without an agent TUI must refuse loudly"
+  assert_contains "$out" "requires an agent TUI" "the refusal must name the missing TUI"
+  assert_contains "$out" "SAFE_AGENT_CREW_TUI_CMD" "the refusal must name the override"
+  [ ! -e "$CASE_DIR/exchange/fm-$id/status" ] \
+    || fail "a missing TUI must refuse before any status write"
+  pass "fm-safe-agent-crew-boot.sh: a tui boot without a TUI refuses instead of falling through headless"
+}
+
+test_boot_tui_mode_drains_steering_after_the_tui_exits() {
+  local rec id out rc log stamp
+  id="boot-tui-drain-$$"
+  rec=$(make_safe_agent_boot_case boottuidrain "$id")
+  read_safe_agent_boot_record "$rec"
+  : > "$CASE_DIR/mimo.log"
+  stamp=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+  { printf 'schema=fm-task-inbox.v1\nat=%s\nbody-terminator=1\n--\nSteer the crew.\n' "$stamp"; } \
+    > "$CASE_DIR/exchange/fm-$id/inbox/0001.msg"
+  rc=0
+  out=$(run_safe_agent_boot "$CASE_DIR" "$FAKEBIN_DIR" "$id" 0 2>&1) || rc=$?
+  expect_code 0 "$rc" "a tui boot with pending steering must succeed"
+  assert_contains "$(cat "$CASE_DIR/mimo.log")" "pi: @" "the TUI must still present the boot prompt"
+  assert_contains "$(cat "$CASE_DIR/mimo.log")" "mimo-run: run --format json Steer the crew." \
+    "the steering record must run through the delegate stream after the TUI exits"
+  [ -f "$CASE_DIR/exchange/fm-$id/inbox/handled/0001.msg" ] \
+    || fail "a drained steering record must be acknowledged into inbox/handled/"
+  [ ! -e "$CASE_DIR/exchange/fm-$id/inbox/0001.msg" ] \
+    || fail "the drained steering record must leave the inbox"
+  assert_contains "$(cat "$CASE_DIR/exchange/fm-$id/output.log")" "steering ($stamp)" \
+    "the output record must mark the steering run"
+  case "$(sed -n '2p' "$CASE_DIR/exchange/fm-$id/status")" in
+    done*) ;;
+    *) fail "status must read running, done after the TUI and its steering drain" ;;
+  esac
+  pass "fm-safe-agent-crew-boot.sh: tui mode drains steering through the same exchange records"
+}
+
+test_boot_resume_skips_the_boot_surface_in_both_modes() {
+  local rec id out rc stamp
+  id="boot-resume-$$"
+  rec=$(make_safe_agent_boot_case bootresume "$id")
+  read_safe_agent_boot_record "$rec"
+  : > "$CASE_DIR/mimo.log"
+  stamp=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+  { printf 'schema=fm-task-inbox.v1\nat=%s\nbody-terminator=1\n--\nSteer the crew.\n' "$stamp"; } \
+    > "$CASE_DIR/exchange/fm-$id/inbox/0001.msg"
+  rc=0
+  out=$(run_safe_agent_boot "$CASE_DIR" "$FAKEBIN_DIR" "$id" 1 2>&1) || rc=$?
+  expect_code 0 "$rc" "a resume launch must succeed"
+  if grep -q -e 'mimo-tui:' -e '^pi:' -e 'mimo-run: run --format json Fix the thing.' "$CASE_DIR/mimo.log"; then
+    fail "a resume must not re-run the boot prompt in either mode"
+  fi
+  assert_contains "$(cat "$CASE_DIR/mimo.log")" "mimo-run: run --format json Steer the crew." \
+    "a resume must still drain pending steering"
+  case "$(sed -n '2p' "$CASE_DIR/exchange/fm-$id/status")" in
+    done*) ;;
+    *) fail "a resumed boot must end in status=done" ;;
+  esac
+  pass "fm-safe-agent-crew-boot.sh: resume skips the boot surface and drains in both modes"
+}
+
+test_launch_defaults_to_tui_boot_mode() {
+  local rec id wt out rc fakebin log exchange
+  id="sa-tuidefault-$$"
+  rec=$(make_safe_agent_case tuidefault "$id")
+  read_safe_agent_case "$rec"
+  fakebin=$(make_safe_agent_fakebin "$CASE_DIR/fake")
+  log="$CASE_DIR/openshell.log"
+  wt="$CASE_DIR/repo"
+  git init -q "$wt"
+  ( cd "$wt" && git -c user.email=t@t -c user.name=t commit -q --allow-empty -m init )
+  exchange="$CASE_DIR/exchange/fm-$id"
+  mkdir -p "$exchange"
+  { date -u '+%Y-%m-%dT%H:%M:%SZ'; printf 'Fix the thing.\n'; } >"$exchange/boot.md"
+  rc=0
+  out=$(FM_HOME="$HOME_DIR" FM_FAKE_OPENSHELL_LOG="$log" \
+    FM_FAKE_SANDBOX_STATE="$CASE_DIR/sandbox.state" \
+    PATH="$fakebin:$FM_TEST_BASE_PATH" \
+    "$DRIVER" launch "fm-$id" "$wt" 2>&1) || rc=$?
+  expect_code 0 "$rc" "a default launch must succeed"
+  assert_contains "$(cat "$log")" "--env SAFE_AGENT_CREW_BOOT_MODE=tui" \
+    "the create must carry the default tui boot mode"
+  pass "fm-safe-agent-crew.sh: launch defaults the create env to the tui boot mode"
+}
+
+test_launch_carries_a_configured_headless_opt_out_and_tui_cmd() {
+  local rec id wt out rc fakebin log exchange
+  id="sa-headless-$$"
+  rec=$(make_safe_agent_case headless "$id")
+  read_safe_agent_case "$rec"
+  fakebin=$(make_safe_agent_fakebin "$CASE_DIR/fake")
+  log="$CASE_DIR/openshell.log"
+  wt="$CASE_DIR/repo"
+  git init -q "$wt"
+  ( cd "$wt" && git -c user.email=t@t -c user.name=t commit -q --allow-empty -m init )
+  exchange="$CASE_DIR/exchange/fm-$id"
+  mkdir -p "$exchange"
+  { date -u '+%Y-%m-%dT%H:%M:%SZ'; printf 'Fix the thing.\n'; } >"$exchange/boot.md"
+  # The explicit opt-out: the configured boot mode travels verbatim, and an
+  # optional TUI command override travels with it.
+  {
+    printf 'FM_BACKEND_SANDBOX_CREW_BOOT_MODE=headless\n'
+    printf 'FM_BACKEND_SANDBOX_CREW_TUI_CMD=pi\n'
+  } >> "$HOME_DIR/config/safe-agent-sandbox-env"
+  rc=0
+  out=$(FM_HOME="$HOME_DIR" FM_FAKE_OPENSHELL_LOG="$log" \
+    FM_FAKE_SANDBOX_STATE="$CASE_DIR/sandbox.state" \
+    PATH="$fakebin:$FM_TEST_BASE_PATH" \
+    "$DRIVER" launch "fm-$id" "$wt" 2>&1) || rc=$?
+  expect_code 0 "$rc" "a configured headless launch must succeed"
+  assert_contains "$(cat "$log")" "--env SAFE_AGENT_CREW_BOOT_MODE=headless" \
+    "the create must carry the configured headless opt-out"
+  assert_contains "$(cat "$log")" "--env SAFE_AGENT_CREW_TUI_CMD=pi" \
+    "the create must carry the configured TUI command override"
+  if grep -q 'SAFE_AGENT_CREW_BOOT_MODE=tui' "$log"; then
+    fail "the configured boot mode must travel verbatim, not the default"
+  fi
+  pass "fm-safe-agent-crew.sh: launch carries the configured boot mode and TUI override"
+}
+
+test_launch_refuses_an_unknown_boot_mode() {
+  local rec id wt out rc fakebin log exchange
+  id="sa-badmode-$$"
+  rec=$(make_safe_agent_case badmode "$id")
+  read_safe_agent_case "$rec"
+  fakebin=$(make_safe_agent_fakebin "$CASE_DIR/fake")
+  log="$CASE_DIR/openshell.log"
+  wt="$CASE_DIR/repo"
+  git init -q "$wt"
+  ( cd "$wt" && git -c user.email=t@t -c user.name=t commit -q --allow-empty -m init )
+  exchange="$CASE_DIR/exchange/fm-$id"
+  mkdir -p "$exchange"
+  { date -u '+%Y-%m-%dT%H:%M:%SZ'; printf 'Fix the thing.\n'; } >"$exchange/boot.md"
+  printf 'FM_BACKEND_SANDBOX_CREW_BOOT_MODE=walrus\n' >> "$HOME_DIR/config/safe-agent-sandbox-env"
+  rc=0
+  out=$(FM_HOME="$HOME_DIR" FM_FAKE_OPENSHELL_LOG="$log" \
+    FM_FAKE_SANDBOX_STATE="$CASE_DIR/sandbox.state" \
+    PATH="$fakebin:$FM_TEST_BASE_PATH" \
+    "$DRIVER" launch "fm-$id" "$wt" 2>&1) || rc=$?
+  [ "$rc" -ne 0 ] || fail "an unknown boot mode must refuse the launch"
+  assert_contains "$out" "unknown crew boot mode" "the refusal must name the unknown mode"
+  assert_contains "$out" "tui or headless" "the refusal must name the valid values"
+  if grep -q 'create --name' "$log"; then
+    fail "an unknown boot mode must refuse before the create"
+  fi
+  pass "fm-safe-agent-crew.sh: launch refuses an unknown boot mode before the create"
+}
+
 test_stop_is_an_idempotent_sandbox_delete() {
   local rec id out rc fakebin log
   id="sa-stop-$$"
@@ -787,6 +1081,7 @@ test_status_mirror_folds_the_exchange_record() {
   read_safe_agent_case "$rec"
   state_dir="$HOME_DIR/state"
   # Same driver-config resolution as the busy source above.
+  # shellcheck disable=SC2034 # FM_HOME is read by the sourced lib's dynamic scope
   FM_HOME=$HOME_DIR
   mkdir -p "$state_dir"
   printf 'harness=safe-agent\n' > "$state_dir/$id.meta"
@@ -882,6 +1177,16 @@ test_launch_refuses_an_undeclared_readonly_mount_target
 test_launch_refuses_an_invalid_readonly_mount_pair
 test_stop_is_an_idempotent_sandbox_delete
 test_state_reports_missing_without_guessing
+test_boot_defaults_to_tui_with_the_pi_transport
+test_boot_tui_mimo_override_delivers_the_prompt_by_stdin
+test_boot_headless_opt_out_keeps_the_delegate_stream
+test_boot_refuses_an_unknown_boot_mode
+test_boot_tui_refuses_when_no_tui_exists
+test_boot_tui_mode_drains_steering_after_the_tui_exits
+test_boot_resume_skips_the_boot_surface_in_both_modes
+test_launch_defaults_to_tui_boot_mode
+test_launch_carries_a_configured_headless_opt_out_and_tui_cmd
+test_launch_refuses_an_unknown_boot_mode
 test_spawn_writes_the_boot_record_and_launches_the_driver
 test_spawn_refuses_a_model_axis
 test_spawn_refuses_an_effort_axis

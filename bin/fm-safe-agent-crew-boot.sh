@@ -6,12 +6,34 @@
 # /sandbox/scratch/safe-agent-crew-boot and launches it as the FOREGROUND
 # command of `sandbox exec --tty` (the runtime allocates the pty outside the
 # sandbox and keeps the session alive across client disconnects, so the task
-# pane carries the streamed crew session while it works). The task brief is
-# the boot input (uploaded by the driver as /sandbox/scratch/<label>-boot.md -
-# the prompt never travels as an --env value: the CLI refuses any --env value
-# over 8,192 characters or containing a newline), the crew runtime is the
-# headless delegate form `mimo run --format <fmt> "<prompt>"`, and steering
-# arrives through the durable exchange inbox - never keystrokes.
+# pane carries the crew session while it works). The task brief is the boot
+# input (uploaded by the driver as /sandbox/scratch/<label>-boot.md - the
+# prompt never travels as an --env value: the CLI refuses any --env value
+# over 8,192 characters or containing a newline), and steering arrives
+# through the durable exchange inbox - never keystrokes.
+#
+# Boot modes (SAFE_AGENT_CREW_BOOT_MODE, set at create by the driver from
+# FM_BACKEND_SANDBOX_CREW_BOOT_MODE; default tui):
+#   tui      - the default. The agent TUI runs in the foreground of the
+#              sandbox console with the boot prompt as its initial
+#              instruction (delivered by file/stdin, never inline as argv -
+#              a multi-KB prompt in a path slot is fatal: the mimo TUI
+#              resolves its positional as the project directory and dies
+#              with ENAMETOOLONG at realpathSync before the TUI renders).
+#              The TUI is a rendering surface, never a new control plane:
+#              exchange reporting (status record, output-record markers,
+#              inbox drain) stays file-based and unchanged, and no path
+#              here types into the TUI. A blocking prompt inside a sandbox
+#              in tui mode is a defect (the permission backstops below).
+#   headless - the opt-out. The boot prompt runs through the delegate
+#              stream `mimo run --format <fmt> "<prompt>"`, one run per
+#              record, exactly as every steering record runs below.
+# An unknown value refuses loudly before anything runs - a typoed mode must
+# never silently degrade the dispatch. The TUI command is
+# SAFE_AGENT_CREW_TUI_CMD when set (validated present); otherwise the first
+# available of pi/mimo is used - pi first, the compat-matrix-proven TUI.
+# A tui boot whose TUI cannot resolve is a loud refusal, never a silent
+# headless fall-through of a task dispatched as tui.
 #
 # Sequence:
 #   1. cd into the task worktree (/sandbox/worktree/<label>, the per-task
@@ -21,20 +43,21 @@
 #      a linked worktree's host gitdir lives in the bound common dir, so the
 #      wrapper exports GIT_DIR/GIT_COMMON_DIR/GIT_WORK_TREE and marks the
 #      bound paths safe, making the crew's commits the host worktree's own.
-#   3. Write status=running, then run the boot prompt through `mimo run`.
-#      With a tty stdout (the `exec --tty` launch) the run streams to the
-#      pane; otherwise it lands in the exchange output record.
+#   3. Write status=running, then present the boot prompt: the agent TUI
+#      (tui mode, the default) or the delegate stream (headless).
 #   4. Drain the steering inbox: every record found by the fixed-interval
 #      drain poll becomes one follow-up `mimo run` with the record's text
 #      (the doorbell is only a delivery confirmation, never a wake-up
-#      signal). firstmate's fm-task-inbox.v1 .msg records are acknowledged
-#      by moving them to inbox/handled/ (the worker's acknowledgement
-#      contract, which firstmate's sequence allocation scans; never
-#      executed/); legacy timestamp-first-line .md records are archived to
-#      executed/. A record moves only after its run succeeds, so a failed
-#      steer stays in the inbox for the relaunch path; a record that
-#      vanishes mid-drain was acknowledged by the worker, which consumes
-#      records mid-run (this wrapper only re-drains on relaunch).
+#      signal). The drain is mode-agnostic and keeps running after a tui
+#      boot's TUI exits. firstmate's fm-task-inbox.v1 .msg records are
+#      acknowledged by moving them to inbox/handled/ (the worker's
+#      acknowledgement contract, which firstmate's sequence allocation
+#      scans; never executed/); legacy timestamp-first-line .md records
+#      are archived to executed/. A record moves only after its run
+#      succeeds, so a failed steer stays in the inbox for the relaunch
+#      path; a record that vanishes mid-drain was acknowledged by the
+#      worker, which consumes records mid-run (this wrapper only
+#      re-drains on relaunch).
 #   5. After the drain wait elapses with no new steering, append status=done
 #      (or failed, when a run exited nonzero - a failed run exits
 #      immediately, leaving its record and the undrained steering in the
@@ -44,8 +67,8 @@
 #
 # Resume (argv 2 = 1, passed by the driver when the sandbox already exists):
 # the boot prompt already ran in the persisted session, so the wrapper skips
-# it and goes straight to the drain - pending steering is executed, and the
-# crew continues its task.
+# it in BOTH modes and goes straight to the drain - pending steering is
+# executed, and the crew continues its task.
 #
 # The sandbox persists after this process exits: the persisted scratch and
 # worktree survive for the relaunch path, which reattaches to them instead
@@ -70,6 +93,35 @@ task_dir="$task_root/$label"
 fmt=${SAFE_AGENT_CREW_FORMAT:-json}
 drain_wait=${SAFE_AGENT_CREW_DRAIN_WAIT:-300}
 poll_interval=${SAFE_AGENT_CREW_POLL_INTERVAL:-5}
+# Boot mode (SAFE_AGENT_CREW_BOOT_MODE, the driver passes it at create):
+# tui (the default - the agent TUI in the console foreground) or headless
+# (the delegate stream). Unknown values refuse loudly before anything runs -
+# a typoed mode must never silently degrade the dispatch.
+boot_mode=${SAFE_AGENT_CREW_BOOT_MODE:-tui}
+case $boot_mode in
+  tui|headless) ;;
+  *) printf '%s: unknown SAFE_AGENT_CREW_BOOT_MODE %s (tui or headless)\n' "$prog" "$boot_mode" >&2; exit 2 ;;
+esac
+# The TUI command (tui mode only): SAFE_AGENT_CREW_TUI_CMD overrides;
+# otherwise the first available of pi/mimo is used - pi-first, the
+# compat-matrix-proven TUI. Validated present: a TUI command that cannot
+# resolve is a loud refusal, never a silent headless fall-through of a task
+# dispatched as tui.
+tui_cmd=
+if [ "$boot_mode" = tui ]; then
+  tui_cmd=${SAFE_AGENT_CREW_TUI_CMD:-}
+  if [ -n "$tui_cmd" ]; then
+    command -v "$tui_cmd" >/dev/null 2>&1 \
+      || { printf '%s: SAFE_AGENT_CREW_TUI_CMD not found: %s\n' "$prog" "$tui_cmd" >&2; exit 2; }
+  else
+    for tui_cmd in pi mimo; do
+      command -v "$tui_cmd" >/dev/null 2>&1 && break
+      tui_cmd=
+    done
+    [ -n "$tui_cmd" ] \
+      || { printf '%s: tui boot mode requires an agent TUI (set SAFE_AGENT_CREW_TUI_CMD; pi/mimo not found)\n' "$prog" >&2; exit 2; }
+  fi
+fi
 case $resume in
   0|1) ;;
   *) printf '%s: unknown resume flag %s (0 or 1)\n' "$prog" "$resume" >&2; exit 2 ;;
@@ -212,6 +264,40 @@ run_prompt() {  # <prompt>
   mimo run --format "$fmt" "$1" >>"$output" 2>&1
 }
 
+run_tui() {
+  # The agent TUI in the foreground of the sandbox console (tui boot mode,
+  # the default): the console stays the TUI's - the exec --tty pane IS the
+  # TUI - so nothing here tees the TUI output into the output record; that
+  # record keeps its role in this mode as the marker trail below. A TUI
+  # exit is judged like a run: nonzero fails closed (status failed,
+  # steering left for relaunch), zero continues into the drain.
+  #
+  # Prompt transport: the prompt never travels inline as the TUI's argv.
+  # A multi-KB role overlay in a path slot is fatal - the mimo TUI resolves
+  # its positional as the project directory and dies with ENAMETOOLONG at
+  # realpathSync before the TUI ever renders. The prompt is written to the
+  # scratch mount and delivered by the transport the resolved TUI
+  # documents:
+  #   pi   - `pi @<file>`: the @-form includes the file contents in the
+  #          initial message.
+  #   mimo - stdin: the TUI reads a non-TTY stdin as the initial prompt
+  #          and runs the interactive session on the console itself. The
+  #          stdin redirect does not break the TUI's console ownership:
+  #          with a non-TTY stdin the TUI consumes the prompt and takes
+  #          the session from /dev/tty.
+  # An unknown SAFE_AGENT_CREW_TUI_CMD override keeps the legacy
+  # inline-text transport - its interface is the override owner's contract.
+  printf '=== %s tui boot mode (%s) ===\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$tui_cmd" >>"$output"
+  prompt_file="$TMPDIR/crew-prompt.md"
+  printf '%s\n' "$prompt" >"$prompt_file" \
+    || { printf '%s: cannot write the TUI prompt file %s\n' "$prog" "$prompt_file" >&2; return 1; }
+  case ${tui_cmd##*/} in
+    pi) "$tui_cmd" "@$prompt_file" ;;
+    mimo) "$tui_cmd" <"$prompt_file" ;;
+    *) "$tui_cmd" "$prompt" ;;
+  esac
+}
+
 cd_worktree() {
   wt_root=${SAFE_AGENT_CREW_WORKTREE_ROOT:-/sandbox/worktree}
   if [ -d "$wt_root/$label" ]; then
@@ -304,6 +390,14 @@ set_status running
 
 if [ "$resume" = 1 ]; then
   printf '=== %s resume (boot prompt skipped) ===\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >>"$output"
+elif [ "$boot_mode" = tui ]; then
+  # The TUI is the console foreground app; the exchange drain (below) is
+  # kept alive after it exits.
+  if ! run_tui; then
+    set_status failed
+    printf '%s: tui boot run failed\n' "$prog" >&2
+    exit 1
+  fi
 elif ! run_prompt "$prompt"; then
   set_status failed
   printf '%s: boot run failed\n' "$prog" >&2

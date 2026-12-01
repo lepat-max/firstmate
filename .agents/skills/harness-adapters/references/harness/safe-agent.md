@@ -1,6 +1,6 @@
 # safe-agent (OpenShell sandbox)
 
-Verified on 2026-11-26 with OpenShell 0.1.10 (CLI and gateway) under colima on the safe local coding agent stack, unless a fact gives a newer version. The adapter is a standard harness launcher in the mimo shape: `bin/fm-spawn.sh` types `bin/fm-safe-agent-crew.sh` into the task pane as the launch command, and the driver dispatches the crew into an OpenShell sandbox whose streamed exec session is the pane content. Crewmates and scouts only.
+Verified on 2026-11-26 with OpenShell 0.1.10 (CLI and gateway) under colima on the safe local coding agent stack, unless a fact gives a newer version. The adapter is a standard harness launcher in the mimo shape: `bin/fm-spawn.sh` types `bin/fm-safe-agent-crew.sh` into the task pane as the launch command, and the driver dispatches the crew into an OpenShell sandbox whose streamed exec session is the pane content - by default the crew agent's interactive TUI in the sandbox console, with the headless delegate stream as the configured opt-out (CREW_BOOT_MODE below). Crewmates and scouts only.
 
 ## Operating facts
 
@@ -8,7 +8,7 @@ Verified on 2026-11-26 with OpenShell 0.1.10 (CLI and gateway) under colima on t
 |---|---|
 | Busy state | Semantic source live: the exchange records the boot wrapper and worker write. The status record is append-only and its last line is authoritative (`running`/`working`/`blocked`/`needs-decision`/`paused` busy; `done`/`failed` idle); output growth after the last status write is busy whatever the line says. `bin/fm-busy-lib.sh` reads it keyed on `harness=safe-agent` in the task meta and mirrors appended lines into the host status log. |
 | Exit command | None typed into the pane. The exec session survives a pane close, so `bin/fm-control.sh <task-id> exit` runs the driver's `stop` primitive (an idempotent sandbox delete) and waits for the crew to die; an interrupt is refused - there is no verified interrupt key for the headless run loop - and `relaunch` is the recovery for a wedged crew. |
-| Skill invocation | Not applicable in the TUI sense: the delegate runtime is headless (`mimo run`, one run per record). Steering is the standard typed doorbell plus the exchange inbox, never a slash command. |
+| Skill invocation | Not applicable in the TUI sense: the boot surface is the agent TUI (tui boot mode, the default) or the headless delegate (`mimo run`, one run per record, the headless opt-out). Steering is the standard typed doorbell plus the exchange inbox in both modes, never a slash command and never keystrokes into the TUI. |
 | Resume | Supported and verified: a relaunch reattaches to the persisted sandbox (no second create), skips the boot run, and drains pending steering. The boot record is written host-side into the exchange before launch and runs only on first create. |
 | Model flag | None; the crew runtime is the pinned delegate (`mimo run` inside the sandbox), so per-task `--model` and `--effort` are refused at spawn with the pinned-delegate reason. |
 | Trust dialog | None: the sandbox create, uploads, and exec are all driver-owned with no interactive gate. The launch-then-confirm gate is semantic - the spawn waits for the exchange status record to grow past its pre-launch size with a new last line naming `running` or `failed`. |
@@ -17,7 +17,9 @@ Verified on 2026-11-26 with OpenShell 0.1.10 (CLI and gateway) under colima on t
 
 ## Configuration
 
-The launcher bootstrap owns the values: `config/safe-agent-sandbox-env` (written by `safe-agent firstmate`; IMAGE, POLICY, EXCHANGE_ROOT, SCRATCH_ROOT are required for launch) and `config/safe-agent-crew-mimocode.json`, the delegate runtime's zero-prompt permission profile. Missing values refuse with that remediation. Every value can be overridden by the environment (`FM_BACKEND_SANDBOX_<KEY>`) for testing. The task's exchange lives at `<EXCHANGE_ROOT>/<task-label>/` (`boot.md`, `status`, `output.log`, `inbox/`).
+The launcher bootstrap owns the values: `config/safe-agent-sandbox-env` (written by `safe-agent firstmate`; IMAGE, POLICY, EXCHANGE_ROOT, SCRATCH_ROOT are required for launch) and `config/safe-agent-crew-mimocode.json`, the crew runtime's zero-prompt permission profile. Missing values refuse with that remediation. Every value can be overridden by the environment (`FM_BACKEND_SANDBOX_<KEY>`) for testing. The task's exchange lives at `<EXCHANGE_ROOT>/<task-label>/` (`boot.md`, `status`, `output.log`, `inbox/`).
+
+The crew boot surface is `FM_BACKEND_SANDBOX_CREW_BOOT_MODE`: `tui` (the default) boots the crew agent's interactive TUI in the sandbox console foreground with the boot prompt as its initial instruction (delivered by file/stdin, never inline as argv; the TUI command is `FM_BACKEND_SANDBOX_CREW_TUI_CMD` when set, otherwise the first available of pi/mimo - pi first, the compat-matrix-proven TUI, and a tui boot whose TUI cannot resolve refuses loudly rather than falling through headless), and `headless` is the opt-out delegate stream (`mimo run --format <fmt>` per record). An unknown value refuses loudly at launch. Every exchange record (status, output.log, inbox drain, boot.md) is identical in both modes: the steering drain stays file-based and keeps running after a tui boot's TUI exits, the status record still reads `running` before the boot surface and `done`/`failed` after, and a relaunch skips the boot surface in both modes and drains pending steering headlessly.
 
 ## Worker dispatch
 
@@ -27,7 +29,7 @@ When a model provider is configured (`FM_BACKEND_SANDBOX_PROVIDER`), the create 
 
 Extra read-only host bind mounts are config-driven: `FM_BACKEND_SANDBOX_READONLY_MOUNTS` in the backend env file carries whitespace-separated `<host-source>:<sandbox-target>` pairs (single-quoted when the source or the pair list could word-split), bound into the docker mounts JSON with `read_only: true` - the offline path for an SDK or package cache the image lacks (e.g. a host .NET SDK and NuGet cache for `dotnet test` without package-mirror egress). Each source must be an absolute, existing host path (a missing source would be silently auto-created inside the docker VM), each target must live under `/sandbox/`, and each target must already be declared in the crew policy's `filesystem_policy.read_only` (a deny-by-default filesystem policy makes an undeclared target inaccessible, and the launch refuses with that policy edit as its remediation). The env-file emit lives in the safe-agent stack's `safe-agent firstmate`; until the stack learns the key, the line is hand-added to `config/safe-agent-sandbox-env` and a re-run of the emit would drop it.
 
-Documented v1 limits: forge credential injection and worker-side push are out of scope - commits land in the task worktree and publication happens host-side - and the boot wrapper is headless-only (no TUI boot mode).
+Documented v1 limits: forge credential injection and worker-side push are out of scope - commits land in the task worktree and publication happens host-side - and the tui boot surface's TUI rendering has not been live-verified against a dispatched task yet (the wrapper transport is unit-proven; the first real tui dispatch should confirm the pane renders the TUI end to end).
 
 ## Primary integration
 
