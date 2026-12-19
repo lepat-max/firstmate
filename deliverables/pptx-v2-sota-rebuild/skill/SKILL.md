@@ -1,6 +1,6 @@
 ---
 name: pptx-branded
-description: "Generate or update branded PowerPoint decks from a clean template using a hybrid pipeline: placeholder filling for structural slides, pattern-slide cloning for rich content, parametric motif composition (scripts/motifs.py, SOTA design-language defaults) for free-composition slides, a bundled SOTA template (patched layouts baked in) as the compliant-by-construction default base driven by a declarative spec (scripts/build_sota_deck.py), genuine SmartArt diagrams via a PowerPoint-donor graft, and a mandatory QA gate (geometry lint + SOTA assertions) that an undeliverable deck cannot pass. Load when the user asks for a presentation that must respect a company charte (e.g. the Neosoft template), when regenerating slides from a deck-spec JSON, when updating an existing branded deck without breaking the branding, or when the deck needs real SmartArt diagrams (process, org chart, cycle, funnel, pyramid, matrix)."
+description: "Generate or update branded PowerPoint decks from a clean template using a hybrid pipeline: placeholder filling for structural slides, pattern-slide cloning for rich content, parametric motif composition (scripts/motifs.py, SOTA design-language defaults) for free-composition slides, a bundled SOTA template (patched layouts baked in) as the compliant-by-construction default base driven by a declarative spec (scripts/build_sota_deck.py), genuine SmartArt diagrams via a PowerPoint-donor graft, and one mandatory QA suite entry point (scripts/qa_deck.py: geometry lint + SOTA assertions + LibreOffice validation) that an undeliverable deck cannot pass. Load when the user asks for a presentation that must respect a company charte (e.g. the Neosoft template), when regenerating slides from a deck-spec JSON, when updating an existing branded deck without breaking the branding, or when the deck needs real SmartArt diagrams (process, org chart, cycle, funnel, pyramid, matrix)."
 ---
 
 # PPTX branded - generation and update under a charte
@@ -242,45 +242,61 @@ without it stops with a reminder instead of failing mysteriously.
    a 0.6 in white chip.
    `pictos.py insert` rasterizes to PNG - legacy path kept for old decks; do
    not use it for new icon work (the no-raster rule).
-6. QA gate (mandatory, pre-validate) - a deck failing the gate is NOT
-   delivered; fix the deck-spec or the geometry and rebuild, never
-   review-fix later.
-   a. Geometry lint: `"$PPTX_SKILL_PYTHON" scripts/lint_geometry.py <deck.pptx>`
-   Executable rubric from the SmartArt investigation (report §2.1-A + B2):
-   shape overlaps (hard error; sub-0.08" "kissing" slivers warn), off-canvas
-   bleed and content-span drift (warnings - bleed can be template design),
-   row/column alignment, equal gaps and baselines (warnings), minimum label
-   size 9 pt (hard error - the 7 pt chevron-band failure class), an
-   estimated text-overflow check (warning), title-block clearance
-   (hard error - the resolved title bbox must not intersect any horizontal
-   band, rule, subtitle line or the logo zone, nor any layout furniture -
-   the rotated-'S' watermark freeform is a no-go zone, the exemplar anchor
-   starts the title at 2.20 in; full-bleed backgrounds exempt; degenerate
-   placeholder geometry resolves through the layout), and subtitle
-   left-alignment (hard error - judged on GLYPH position, box left plus
-   the effective left inset resolved through the layout ph chain, because
-   a title placeholder inheriting the charte's lIns=36000 next to a
-   zero-inset textbox shifts its glyphs 0.04 in even when the boxes share
-   the same left x; the builder zeroes the insets on the title and
-   subtitle placeholders and on every layout's idx-0/idx-16 phs), and
-   step-boundary crispness (hard error - two sizable shapes with the same
-   solid fill that touch or interlock horizontally with no gutter blur a
-   step/sequence boundary; full containment, the square-off overlay
-   pattern, and vertical band-on-body stacking are exempt).
-   `--strict` also fails on warnings; `--min-pt`, `--tol`, `--span` tune it.
-   b. SOTA assertions: `"$PPTX_SKILL_PYTHON" scripts/qa_gate.py <deck.pptx>`
-   shape bounds inside the slide (cover-picture horizontal bleed exempt -
-   the exemplar cover pattern), no `• •` double-bullet artifacts, numeric
-   leading ≤ 1.2, explicit font ≥ 9 pt, and a non-empty title (placeholder
-   idx 0 or a `Titre…` shape) on every slide. Errors exit 1.
-7. Validate: `"$PPTX_SKILL_PYTHON" scripts/validate.py out/deck.pptx --render-dir renders/`.
-   Reopening with python-pptx, static checks (leftover placeholder prompts,
-   forbidden markers), headless LibreOffice PDF render with page count equal to
-   slide count, PNG per page for visual inspection.
-   Never deliver a file without full validation.
-8. Inspect the rendered PNGs visually (text overflow, truncated words) and
-   iterate on the deck-spec if needed. For typography-true renders use a
-   LibreOffice profile that contains the charte fonts:
+6. MANDATORY QA SUITE - the last pipeline stage before delivery:
+   `"$PPTX_SKILL_PYTHON" scripts/qa_deck.py <deck.pptx> [--render-dir DIR] [--strict] [--keep-going]`
+   One entry point chaining the three check stages in order; the deck is
+   NOT deliverable until the suite exits 0. Fix the deck-spec or the
+   geometry and rebuild, never review-fix later. `--strict` also fails on
+   lint warnings; `--keep-going` reports every stage instead of stopping
+   at the first failure.
+   Complete check inventory (stage -> checks):
+   a. Geometry lint (scripts/lint_geometry.py) - shape overlaps (hard
+      error; sub-0.08" "kissing" slivers warn), off-canvas bleed and
+      content-span drift (warnings - bleed can be template design),
+      row/column alignment, equal gaps and baselines (warnings), minimum
+      label size 9 pt (hard error - the 7 pt chevron-band failure class),
+      estimated text overflow (warning), title-block clearance (hard
+      error - the resolved title bbox must not intersect any horizontal
+      band, rule, subtitle line or the logo zone, nor any layout
+      furniture: the rotated-'S' watermark freeform is a no-go zone, the
+      exemplar anchor starts the title at 2.20 in; full-bleed backgrounds
+      exempt; degenerate placeholder geometry resolves through the
+      layout), subtitle left-alignment (hard error - judged on GLYPH
+      position, box left plus the effective left inset resolved through
+      the layout ph chain, because a title placeholder inheriting the
+      charte's lIns=36000 next to a zero-inset textbox shifts its glyphs
+      0.04 in even when the boxes share the same left x; the builder
+      zeroes the insets on the title and subtitle placeholders and on
+      every layout's idx-0/idx-16 phs), and step-boundary crispness
+      (hard error - two sizable shapes with the same solid fill that
+      touch or interlock horizontally with no gutter blur a step/sequence
+      boundary; full containment, the square-off overlay pattern, and
+      vertical band-on-body stacking are exempt). `--min-pt`, `--tol`,
+      `--span` tune it.
+   b. SOTA QA assertions (scripts/qa_gate.py) - shape bounds inside the
+      slide (cover-picture horizontal bleed exempt - the exemplar cover
+      pattern), no `• •` double-bullet artifacts, numeric leading ≤ 1.2,
+      explicit font ≥ 9 pt, a non-empty title on every slide (placeholder
+      idx 0 or a `Titre…` shape) that resolves to the 32 pt title scale
+      (layout defRPr sz=3200 through the chain, or an explicit ≥ 32 pt
+      run for the textbox-title patterns), no raster icon inserts (a
+      picture displayed under 0.9 in must carry a native svgBlip - the
+      pictos.py raster path fails here), no cover form-field leftovers
+      ("rédigé par / validé par" on the cover slide or its layout), and
+      typeface-name hygiene (no whitespace-padded typeface attribute in
+      any slide, layout or master part). Errors exit 1.
+   c. Validate (scripts/validate.py) - reopen with python-pptx, static
+      checks (leftover placeholder prompts, forbidden markers), headless
+      LibreOffice PDF render with page count equal to the slide count,
+      PNG per page for visual inspection. Never deliver a file without
+      full validation.
+   Upstream of the suite, the motif library and builder enforce their own
+   fail-loud guards: chevron_strip refuses same-fill neighbours, the
+   builder refuses unknown/duplicated patterns, wrong template host
+   counts and missing templates.
+7. Inspect the suite's rendered PNGs visually (text overflow, truncated
+   words) and iterate on the deck-spec if needed. For typography-true
+   renders use a LibreOffice profile that contains the charte fonts:
    `soffice -env:UserInstallation=file://<dir>/lo-profile --headless ...`
    with the Chillax/Montserrat files copied into `lo-profile/user/fonts/`.
 
