@@ -1,6 +1,6 @@
 ---
 name: pptx-branded
-description: "Generate or update branded PowerPoint decks from a clean template using a hybrid pipeline: placeholder filling for structural slides, pattern-slide cloning for rich content, parametric motif composition (scripts/motifs.py, SOTA design-language defaults) for free-composition slides, genuine SmartArt diagrams via a PowerPoint-donor graft, and a mandatory QA gate (geometry lint + SOTA assertions) that an undeliverable deck cannot pass. Load when the user asks for a presentation that must respect a company charte (e.g. the Neosoft template), when regenerating slides from a deck-spec JSON, when updating an existing branded deck without breaking the branding, or when the deck needs real SmartArt diagrams (process, org chart, cycle, funnel, pyramid, matrix)."
+description: "Generate or update branded PowerPoint decks from a clean template using a hybrid pipeline: placeholder filling for structural slides, pattern-slide cloning for rich content, parametric motif composition (scripts/motifs.py, SOTA design-language defaults) for free-composition slides, a bundled SOTA template (patched layouts baked in) as the compliant-by-construction default base driven by a declarative spec (scripts/build_sota_deck.py), genuine SmartArt diagrams via a PowerPoint-donor graft, and a mandatory QA gate (geometry lint + SOTA assertions) that an undeliverable deck cannot pass. Load when the user asks for a presentation that must respect a company charte (e.g. the Neosoft template), when regenerating slides from a deck-spec JSON, when updating an existing branded deck without breaking the branding, or when the deck needs real SmartArt diagrams (process, org chart, cycle, funnel, pyramid, matrix)."
 ---
 
 # PPTX branded - generation and update under a charte
@@ -35,6 +35,10 @@ them before writing a deck-spec.
 Previous instance: `data/pptx-skill-design/template-extract/`
 (`template-neosoft-clean.pptx`, MACIF soutenance deck).
 New templates go under `data/pptx-templates/<name>/` with their manifest.
+Default base for NEW decks: the bundled `template/` directory in this skill
+(`sota-template.pptx` + schema + starter spec + assets) - see the next
+section; the home-side canonical copy lives at
+`data/pptx-templates/sota-v3/`.
 
 ## SOTA composition library - scripts/motifs.py (the quality default)
 
@@ -72,6 +76,55 @@ load the existing package in place, patch the layout layer (32 pt titles,
 cover form-field removal), wipe and recompose each slide from the library,
 delete raster-duplicate slides via `sldIdLst` + `drop_rel`.
 
+## SOTA template - the compliant-by-construction default base
+
+`template/sota-template.pptx` (bundled; canonical copy +
+`template-source-spec.json` at `data/pptx-templates/sota-v3/`) is a clean
+package derived from the v3 deck with the patched layouts baked in: 32 pt
+Chillax Semibold title block at the charte anchor (width 9.76 in), 14 pt
+blue subtitle placeholder, 0.83 in grid furniture, no cover form fields,
+single-line confidentiality footer on the content layouts. It carries one
+generic example slide per motif pattern (cover, spine_cards, phase_columns,
+kicker_columns, kpi_cards, header_cards, badge_steps, navy_columns,
+containers, summary, closing) - so any new deck starts compliant by
+construction instead of re-deriving the layout patches.
+
+**Spec-driven build path (preferred for new free-composition decks):
+spec → motif library → QA gate → validate.**
+
+```bash
+"$PPTX_SKILL_PYTHON" scripts/build_sota_deck.py deck-spec.json   # spec carries "output" + "slides"
+"$PPTX_SKILL_PYTHON" scripts/lint_geometry.py out/deck.pptx      # QA gate, then qa_gate.py, then validate.py
+```
+
+- A spec slide is `{"pattern": "<one of the 11>", ...content...}` - the
+  builder composes it from scratch with the motif library over the matching
+  host slide and drops the unused example slides. Every content param is
+  optional: omitted params compose the generic placeholder content.
+- Patterns and their params (full schema:
+  `template/sota-deck-spec.schema.json`; working example:
+  `template/starter-deck-spec.json`): `cover` (title lines, subtitle, meta,
+  date, optional visual - without one the layout's arc motif carries the
+  cover), `spine_cards` (cards num/title/body + lead), `phase_columns`
+  (columns kicker/title/bullets, optional chevrons, invert_last),
+  `kicker_columns`, `kpi_cards` (kpis value/caption, optional band +
+  chevrons), `header_cards`, `badge_steps` (steps num/label/subs),
+  `navy_columns`, `containers` (containers heading/icon/cards + pill),
+  `summary` (rows num/title/body + next lead/body; template:assets navy
+  backdrop default), `closing` (heading, subtitle, blocks).
+- Template resolution: spec `"template"` → `$PPTX_SOTA_TEMPLATE` → the
+  bundled copy → the canonical home-side package. `icons_dir` defaults to
+  `template:assets/icons` (`template:<path>` resolves inside the template's
+  directory).
+- One host slide per pattern: the same pattern cannot appear twice in one
+  spec (build a second deck or extend the motif library instead).
+
+`build_deck.py` (the clone/zone flow below) starts from the same template
+when its spec omits `"template"` or names one by bare name: resolution is
+spec → `$PPTX_SKILL_TEMPLATE` → the bundled SOTA template (a bare name is
+looked up in `template/`). Its `motif:<index>` entries clone the template's
+example slides as zone-fillable starting points.
+
 ## Canonical quality references
 
 - SOTA design-language spec + quantified gap list:
@@ -102,12 +155,17 @@ without it stops with a reminder instead of failing mysteriously.
 
 ## Workflow
 
-1. Read the template manifest if it exists, or generate it:
+1. New free-composition decks: prefer the spec-driven SOTA path (previous
+   section) - write a `sota-deck-spec.json` of pattern slides and run
+   `build_sota_deck.py`; no template inventory needed (the template IS the
+   starting package). The remaining steps cover the clone/zone flow
+   (`build_deck.py`) and the gates both paths share.
+2. Read the template manifest if it exists, or generate it:
    `"$PPTX_SKILL_PYTHON" scripts/inventory_template.py <template.pptx> manifest.json`.
    It lists layouts with placeholder idx, pattern slides with shape names and
    current texts, media, and the theme palette.
    This is the reference for choosing entries and writing zones.
-2. Write a `deck-spec.json`:
+3. Write a `deck-spec.json`:
 
 ```json
 {
@@ -145,7 +203,7 @@ without it stops with a reminder instead of failing mysteriously.
    A slide may carry `"diagrams"`: a list of SmartArt grafts (donor name, rect
    in inches, one label per node - the count must equal the donor's node
    count, see `--list-donors`).
-3. Build: `"$PPTX_SKILL_PYTHON" scripts/build_deck.py deck-spec.json`.
+4. Build: `"$PPTX_SKILL_PYTHON" scripts/build_deck.py deck-spec.json`.
    Cloning keeps the source layout so text inherits its formatting.
    Text replacement preserves the first-run formatting of each paragraph;
    `"paras"` lines map onto the paragraphs that carry runs (spacer paragraphs
@@ -156,7 +214,7 @@ without it stops with a reminder instead of failing mysteriously.
    then grafts every `diagrams` entry onto the saved file. A graft failure
    (empty donor stash, node-count mismatch) FAILS THE BUILD loudly - it never
    ships a blank-rendering diagram silently.
-4. Icons: prefer native SVG - template pictos (`pictos/` next to the template,
+5. Icons: prefer native SVG - template pictos (`pictos/` next to the template,
    already on-charte) or the motif library's icon chips:
    `motifs.icon_chip(slide, cx, cy, "<icon>.svg", "<icon>.png")` embeds an
    SVG (Lucide, ISC license, cached download; recolor `currentColor` → the
@@ -164,7 +222,7 @@ without it stops with a reminder instead of failing mysteriously.
    a 0.6 in white chip.
    `pictos.py insert` rasterizes to PNG - legacy path kept for old decks; do
    not use it for new icon work (the no-raster rule).
-5. QA gate (mandatory, pre-validate) - a deck failing the gate is NOT
+6. QA gate (mandatory, pre-validate) - a deck failing the gate is NOT
    delivered; fix the deck-spec or the geometry and rebuild, never
    review-fix later.
    a. Geometry lint: `"$PPTX_SKILL_PYTHON" scripts/lint_geometry.py <deck.pptx>`
@@ -183,12 +241,12 @@ without it stops with a reminder instead of failing mysteriously.
    the exemplar cover pattern), no `• •` double-bullet artifacts, numeric
    leading ≤ 1.2, explicit font ≥ 9 pt, and a non-empty title (placeholder
    idx 0 or a `Titre…` shape) on every slide. Errors exit 1.
-6. Validate: `"$PPTX_SKILL_PYTHON" scripts/validate.py out/deck.pptx --render-dir renders/`.
+7. Validate: `"$PPTX_SKILL_PYTHON" scripts/validate.py out/deck.pptx --render-dir renders/`.
    Reopening with python-pptx, static checks (leftover placeholder prompts,
    forbidden markers), headless LibreOffice PDF render with page count equal to
    slide count, PNG per page for visual inspection.
    Never deliver a file without full validation.
-7. Inspect the rendered PNGs visually (text overflow, truncated words) and
+8. Inspect the rendered PNGs visually (text overflow, truncated words) and
    iterate on the deck-spec if needed. For typography-true renders use a
    LibreOffice profile that contains the charte fonts:
    `soffice -env:UserInstallation=file://<dir>/lo-profile --headless ...`
@@ -312,3 +370,11 @@ QA-gate smoke (2026-12-19): `qa_gate.py` PASSes the v3 deck and FAILs (exit 1,
 bounds + leading errors printed) on a deliberately broken copy; motif-library
 provenance: the full 11-slide v3 rebuild (`data/pptx-v2-sota-rebuild/`) was
 composed exclusively through `scripts/motifs.py`.
+SOTA-template smoke (2026-12-19): the template assembled from the v3 base
+over all 11 patterns (dark-logo fix verified in renders, QA gate + renders
+clean); the 3-slide starter-spec demo built from the template through the
+full gate (lint 0 errors / 2 by-design warnings, qa_gate PASS, validate
+VALID, renders visually verified); bundled-default resolution proven from a
+neutral cwd with no env overrides - `build_sota_deck.py` composed the starter
+spec from the skill copy (gate PASS) and `build_deck.py` cloned its
+`motif:0` example (1-slide deck, lint PASS).

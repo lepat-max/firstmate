@@ -1,0 +1,3323 @@
+{
+ "template": "/Users/p.corteel/firstmate/data/pptx-templates/sota-v3/sota-template.pptx",
+ "size_emu": [
+  12192000,
+  6858000
+ ],
+ "layouts": [
+  {
+   "name": "01_Couverture",
+   "placeholders": [
+    {
+     "idx": 12,
+     "type": "PICTURE",
+     "name": "Espace réservé pour une image  3"
+    },
+    {
+     "idx": 13,
+     "type": "BODY",
+     "name": "Espace réservé du texte 9"
+    },
+    {
+     "idx": 11,
+     "type": "BODY",
+     "name": "Espace réservé du texte 9"
+    },
+    {
+     "idx": 14,
+     "type": "BODY",
+     "name": "Espace réservé du texte 9"
+    },
+    {
+     "idx": 15,
+     "type": "BODY",
+     "name": "Espace réservé du texte 9"
+    }
+   ]
+  },
+  {
+   "name": "03_Chapitres",
+   "placeholders": [
+    {
+     "idx": 18,
+     "type": "OBJECT",
+     "name": "Espace réservé du texte 4"
+    },
+    {
+     "idx": 19,
+     "type": "OBJECT",
+     "name": "Espace réservé du texte 4"
+    }
+   ]
+  },
+  {
+   "name": "4_Disposition personnalisée",
+   "placeholders": [
+    {
+     "idx": 15,
+     "type": "SLIDE_NUMBER",
+     "name": "Espace réservé du numéro de diapositive 2"
+    },
+    {
+     "idx": 16,
+     "type": "BODY",
+     "name": "Espace réservé du texte 3"
+    },
+    {
+     "idx": 17,
+     "type": "BODY",
+     "name": "Espace réservé du texte 3"
+    },
+    {
+     "idx": 1,
+     "type": "OBJECT",
+     "name": "Espace réservé du texte 4"
+    },
+    {
+     "idx": 18,
+     "type": "OBJECT",
+     "name": "Espace réservé du texte 4"
+    },
+    {
+     "idx": 19,
+     "type": "OBJECT",
+     "name": "Espace réservé du texte 4"
+    },
+    {
+     "idx": 20,
+     "type": "PICTURE",
+     "name": "Espace réservé pour une image  13"
+    }
+   ]
+  },
+  {
+   "name": "Blue",
+   "placeholders": [
+    {
+     "idx": 15,
+     "type": "SLIDE_NUMBER",
+     "name": "Espace réservé du numéro de diapositive 2"
+    }
+   ]
+  },
+  {
+   "name": "Light_blue",
+   "placeholders": [
+    {
+     "idx": 15,
+     "type": "SLIDE_NUMBER",
+     "name": "Espace réservé du numéro de diapositive 2"
+    }
+   ]
+  },
+  {
+   "name": "Gradient",
+   "placeholders": []
+  },
+  {
+   "name": "02_Sommaire",
+   "placeholders": []
+  },
+  {
+   "name": "1_Sommaire",
+   "placeholders": [
+    {
+     "idx": 15,
+     "type": "SLIDE_NUMBER",
+     "name": "Espace réservé du numéro de diapositive 2"
+    },
+    {
+     "idx": 0,
+     "type": "TITLE",
+     "name": "Titre 1"
+    }
+   ]
+  },
+  {
+   "name": "2_Sommaire",
+   "placeholders": [
+    {
+     "idx": 15,
+     "type": "SLIDE_NUMBER",
+     "name": "Espace réservé du numéro de diapositive 2"
+    },
+    {
+     "idx": 0,
+     "type": "TITLE",
+     "name": "Titre 1"
+    }
+   ]
+  },
+  {
+   "name": "6_Disposition personnalisée",
+   "placeholders": [
+    {
+     "idx": 0,
+     "type": "TITLE",
+     "name": "Espace réservé du titre 1"
+    },
+    {
+     "idx": 15,
+     "type": "SLIDE_NUMBER",
+     "name": "Espace réservé du numéro de diapositive 2"
+    },
+    {
+     "idx": 1,
+     "type": "OBJECT",
+     "name": "Espace réservé du texte 4"
+    }
+   ]
+  },
+  {
+   "name": "7_Disposition personnalisée",
+   "placeholders": [
+    {
+     "idx": 0,
+     "type": "TITLE",
+     "name": "Espace réservé du titre 1"
+    },
+    {
+     "idx": 15,
+     "type": "SLIDE_NUMBER",
+     "name": "Espace réservé du numéro de diapositive 2"
+    },
+    {
+     "idx": 1,
+     "type": "OBJECT",
+     "name": "Espace réservé du texte 4"
+    },
+    {
+     "idx": 16,
+     "type": "BODY",
+     "name": "Espace réservé du texte 7"
+    }
+   ]
+  },
+  {
+   "name": "1_Fermeture",
+   "placeholders": [
+    {
+     "idx": 10,
+     "type": "BODY",
+     "name": "Espace réservé du texte 11"
+    },
+    {
+     "idx": 11,
+     "type": "BODY",
+     "name": "Espace réservé du texte 11"
+    },
+    {
+     "idx": 12,
+     "type": "BODY",
+     "name": "Espace réservé du texte 11"
+    },
+    {
+     "idx": 15,
+     "type": "SLIDE_NUMBER",
+     "name": "Espace réservé du numéro de diapositive 2"
+    },
+    {
+     "idx": 16,
+     "type": "BODY",
+     "name": "Espace réservé du texte 19"
+    },
+    {
+     "idx": 17,
+     "type": "BODY",
+     "name": "Espace réservé du texte 19"
+    },
+    {
+     "idx": 18,
+     "type": "BODY",
+     "name": "Espace réservé du texte 19"
+    }
+   ]
+  },
+  {
+   "name": "2_Fermeture",
+   "placeholders": [
+    {
+     "idx": 10,
+     "type": "BODY",
+     "name": "Espace réservé du texte 11"
+    },
+    {
+     "idx": 11,
+     "type": "BODY",
+     "name": "Espace réservé du texte 11"
+    },
+    {
+     "idx": 15,
+     "type": "SLIDE_NUMBER",
+     "name": "Espace réservé du numéro de diapositive 2"
+    },
+    {
+     "idx": 16,
+     "type": "BODY",
+     "name": "Espace réservé du texte 19"
+    },
+    {
+     "idx": 17,
+     "type": "BODY",
+     "name": "Espace réservé du texte 19"
+    }
+   ]
+  },
+  {
+   "name": "Fermeture_1",
+   "placeholders": []
+  },
+  {
+   "name": "8_Disposition personnalisée",
+   "placeholders": [
+    {
+     "idx": 0,
+     "type": "TITLE",
+     "name": "Espace réservé du titre 1"
+    },
+    {
+     "idx": 15,
+     "type": "SLIDE_NUMBER",
+     "name": "Espace réservé du numéro de diapositive 2"
+    }
+   ]
+  },
+  {
+   "name": "6_Disposition personnalisée",
+   "placeholders": [
+    {
+     "idx": 0,
+     "type": "TITLE",
+     "name": "Espace réservé du titre 1"
+    },
+    {
+     "idx": 15,
+     "type": "SLIDE_NUMBER",
+     "name": "Espace réservé du numéro de diapositive 2"
+    },
+    {
+     "idx": 1,
+     "type": "OBJECT",
+     "name": "Espace réservé du texte 4"
+    }
+   ]
+  }
+ ],
+ "slides": [
+  {
+   "index": 0,
+   "layout": "01_Couverture",
+   "shapes": [
+    {
+     "name": "Titre couverture",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      6.18,
+      2.3
+     ],
+     "size_in": [
+      6.7,
+      1.7
+     ],
+     "text": "Titre de la présentation\nen deux lignes courtes"
+    },
+    {
+     "name": "Sous-titre couverture",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      6.18,
+      4.15
+     ],
+     "size_in": [
+      6.5,
+      0.6
+     ],
+     "text": "Sous-titre : une phrase d'accroche"
+    },
+    {
+     "name": "Méta couverture",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      6.18,
+      5.75
+     ],
+     "size_in": [
+      5.0,
+      0.7
+     ],
+     "text": "Direction · Métiers · DSI\nJJ/MM/AAAA"
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "layout": "6_Disposition personnalisée",
+   "shapes": [
+    {
+     "name": "Titre 1",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      1.77,
+      0.2
+     ],
+     "size_in": [
+      9.76,
+      0.0
+     ],
+     "placeholder_idx": 0,
+     "text": "Ce que nous proposons"
+    },
+    {
+     "name": "Espace réservé du numéro de diapositive 2",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      0.25,
+      7.22
+     ],
+     "size_in": [
+      0.33,
+      0.17
+     ],
+     "placeholder_idx": 15,
+     "text": "7"
+    },
+    {
+     "name": "Sous-titre",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.77,
+      0.73
+     ],
+     "size_in": [
+      10.5,
+      0.35
+     ],
+     "text": "Quatre messages pour un déploiement maîtrisé"
+    },
+    {
+     "name": "Carte 01",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      1.9
+     ],
+     "size_in": [
+      5.69,
+      2.13
+     ]
+    },
+    {
+     "name": "Tranche 01",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      1.9
+     ],
+     "size_in": [
+      0.6,
+      2.13
+     ]
+    },
+    {
+     "name": "Tranche 01 carré",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      1.13,
+      1.9
+     ],
+     "size_in": [
+      0.3,
+      2.13
+     ]
+    },
+    {
+     "name": "Numéro 01",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      0.83,
+      1.9
+     ],
+     "size_in": [
+      0.6,
+      2.13
+     ],
+     "text": "01"
+    },
+    {
+     "name": "Titre carte 01",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.63,
+      2.12
+     ],
+     "size_in": [
+      4.69,
+      0.4
+     ],
+     "text": "Titre du message"
+    },
+    {
+     "name": "Corps carte 01",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.63,
+      2.62
+     ],
+     "size_in": [
+      4.69,
+      1.19
+     ],
+     "text": "Corps du message : deux à trois lignes qui développent le titre sans le répéter, en phrases courtes."
+    },
+    {
+     "name": "Carte 02",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      6.69,
+      1.9
+     ],
+     "size_in": [
+      5.69,
+      2.13
+     ]
+    },
+    {
+     "name": "Tranche 02",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      6.69,
+      1.9
+     ],
+     "size_in": [
+      0.6,
+      2.13
+     ]
+    },
+    {
+     "name": "Tranche 02 carré",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      6.99,
+      1.9
+     ],
+     "size_in": [
+      0.3,
+      2.13
+     ]
+    },
+    {
+     "name": "Numéro 02",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      6.69,
+      1.9
+     ],
+     "size_in": [
+      0.6,
+      2.13
+     ],
+     "text": "02"
+    },
+    {
+     "name": "Titre carte 02",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      7.49,
+      2.12
+     ],
+     "size_in": [
+      4.69,
+      0.4
+     ],
+     "text": "Titre du message"
+    },
+    {
+     "name": "Corps carte 02",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      7.49,
+      2.62
+     ],
+     "size_in": [
+      4.69,
+      1.19
+     ],
+     "text": "Corps du message : deux à trois lignes qui développent le titre sans le répéter, en phrases courtes."
+    },
+    {
+     "name": "Carte 03",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      4.2
+     ],
+     "size_in": [
+      5.69,
+      2.13
+     ]
+    },
+    {
+     "name": "Tranche 03",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      4.2
+     ],
+     "size_in": [
+      0.6,
+      2.13
+     ]
+    },
+    {
+     "name": "Tranche 03 carré",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      1.13,
+      4.2
+     ],
+     "size_in": [
+      0.3,
+      2.13
+     ]
+    },
+    {
+     "name": "Numéro 03",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      0.83,
+      4.2
+     ],
+     "size_in": [
+      0.6,
+      2.13
+     ],
+     "text": "03"
+    },
+    {
+     "name": "Titre carte 03",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.63,
+      4.42
+     ],
+     "size_in": [
+      4.69,
+      0.4
+     ],
+     "text": "Titre du message"
+    },
+    {
+     "name": "Corps carte 03",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.63,
+      4.92
+     ],
+     "size_in": [
+      4.69,
+      1.19
+     ],
+     "text": "Corps du message : deux à trois lignes qui développent le titre sans le répéter, en phrases courtes."
+    },
+    {
+     "name": "Carte 04",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      6.69,
+      4.2
+     ],
+     "size_in": [
+      5.69,
+      2.13
+     ]
+    },
+    {
+     "name": "Tranche 04",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      6.69,
+      4.2
+     ],
+     "size_in": [
+      0.6,
+      2.13
+     ]
+    },
+    {
+     "name": "Tranche 04 carré",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      6.99,
+      4.2
+     ],
+     "size_in": [
+      0.3,
+      2.13
+     ]
+    },
+    {
+     "name": "Numéro 04",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      6.69,
+      4.2
+     ],
+     "size_in": [
+      0.6,
+      2.13
+     ],
+     "text": "04"
+    },
+    {
+     "name": "Titre carte 04",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      7.49,
+      4.42
+     ],
+     "size_in": [
+      4.69,
+      0.4
+     ],
+     "text": "Titre du message"
+    },
+    {
+     "name": "Corps carte 04",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      7.49,
+      4.92
+     ],
+     "size_in": [
+      4.69,
+      1.19
+     ],
+     "text": "Corps du message : deux à trois lignes qui développent le titre sans le répéter, en phrases courtes."
+    },
+    {
+     "name": "Phrase lead",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      0.83,
+      6.55
+     ],
+     "size_in": [
+      11.55,
+      0.32
+     ],
+     "text": "Chaque bloc porte un message unique et une preuve."
+    },
+    {
+     "name": "Picture 29",
+     "type": "PICTURE",
+     "pos_in": [
+      11.55,
+      0.21
+     ],
+     "size_in": [
+      1.53,
+      0.39
+     ]
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "layout": "8_Disposition personnalisée",
+   "shapes": [
+    {
+     "name": "Titre 1",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      1.77,
+      0.2
+     ],
+     "size_in": [
+      9.76,
+      0.5
+     ],
+     "placeholder_idx": 0,
+     "text": "Une trajectoire en quatre phases"
+    },
+    {
+     "name": "Espace réservé du numéro de diapositive 2",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      0.25,
+      7.1
+     ],
+     "size_in": [
+      0.33,
+      0.17
+     ],
+     "placeholder_idx": 15,
+     "text": "10"
+    },
+    {
+     "name": "Sous-titre",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.77,
+      0.73
+     ],
+     "size_in": [
+      10.5,
+      0.35
+     ],
+     "text": "Quatre phases menées dans l'ordre, chacune validée avant la suivante"
+    },
+    {
+     "name": "Colonne corps",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      1.7
+     ],
+     "size_in": [
+      2.76,
+      3.88
+     ]
+    },
+    {
+     "name": "Colonne bandeau",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      1.7
+     ],
+     "size_in": [
+      2.76,
+      0.68
+     ]
+    },
+    {
+     "name": "Colonne bandeau texte",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.03,
+      1.7
+     ],
+     "size_in": [
+      2.36,
+      0.68
+     ],
+     "text": "PHASE 1"
+    },
+    {
+     "name": "Colonne contenu",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.03,
+      2.54
+     ],
+     "size_in": [
+      2.36,
+      2.9
+     ],
+     "text": "Titre de la phase\nObjectif : ce que la phase apporte\nActivités : ce qui est fait, et comment\nLivrables : ce qui est prod"
+    },
+    {
+     "name": "Colonne corps",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      3.76,
+      1.7
+     ],
+     "size_in": [
+      2.76,
+      3.88
+     ]
+    },
+    {
+     "name": "Colonne bandeau",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      3.76,
+      1.7
+     ],
+     "size_in": [
+      2.76,
+      0.68
+     ]
+    },
+    {
+     "name": "Colonne bandeau texte",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      3.96,
+      1.7
+     ],
+     "size_in": [
+      2.36,
+      0.68
+     ],
+     "text": "PHASE 2"
+    },
+    {
+     "name": "Colonne contenu",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      3.96,
+      2.54
+     ],
+     "size_in": [
+      2.36,
+      2.9
+     ],
+     "text": "Titre de la phase\nObjectif : ce que la phase apporte\nActivités : ce qui est fait, et comment\nLivrables : ce qui est prod"
+    },
+    {
+     "name": "Colonne corps",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      6.69,
+      1.7
+     ],
+     "size_in": [
+      2.76,
+      3.88
+     ]
+    },
+    {
+     "name": "Colonne bandeau",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      6.69,
+      1.7
+     ],
+     "size_in": [
+      2.76,
+      0.68
+     ]
+    },
+    {
+     "name": "Colonne bandeau texte",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      6.89,
+      1.7
+     ],
+     "size_in": [
+      2.36,
+      0.68
+     ],
+     "text": "PHASE 3"
+    },
+    {
+     "name": "Colonne contenu",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      6.89,
+      2.54
+     ],
+     "size_in": [
+      2.36,
+      2.9
+     ],
+     "text": "Titre de la phase\nObjectif : ce que la phase apporte\nActivités : ce qui est fait, et comment\nLivrables : ce qui est prod"
+    },
+    {
+     "name": "Colonne corps",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      9.62,
+      1.7
+     ],
+     "size_in": [
+      2.76,
+      3.88
+     ]
+    },
+    {
+     "name": "Colonne bandeau",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      9.62,
+      1.7
+     ],
+     "size_in": [
+      2.76,
+      0.68
+     ]
+    },
+    {
+     "name": "Colonne bandeau texte",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      9.82,
+      1.7
+     ],
+     "size_in": [
+      2.36,
+      0.68
+     ],
+     "text": "PHASE 4"
+    },
+    {
+     "name": "Colonne contenu",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      9.82,
+      2.54
+     ],
+     "size_in": [
+      2.36,
+      2.9
+     ],
+     "text": "Titre de la phase\nObjectif : ce que la phase apporte\nActivités : ce qui est fait, et comment\nLivrables : ce qui est prod"
+    },
+    {
+     "name": "Phrase lead",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      0.83,
+      5.78
+     ],
+     "size_in": [
+      11.55,
+      0.32
+     ],
+     "text": "Chaque phase est validée avant la suivante : gains mesurés, équipes montées en autonomie."
+    },
+    {
+     "name": "Bandeau chevrons",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      6.18
+     ],
+     "size_in": [
+      11.55,
+      0.84
+     ]
+    },
+    {
+     "name": "Chevron 0",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      1.0,
+      6.35
+     ],
+     "size_in": [
+      2.93,
+      0.5
+     ],
+     "text": "Étape 1"
+    },
+    {
+     "name": "Chevron 1",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      3.76,
+      6.35
+     ],
+     "size_in": [
+      2.93,
+      0.5
+     ],
+     "text": "Étape 2"
+    },
+    {
+     "name": "Chevron 2",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      6.52,
+      6.35
+     ],
+     "size_in": [
+      2.93,
+      0.5
+     ],
+     "text": "Étape 3"
+    },
+    {
+     "name": "Chevron 3",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      9.28,
+      6.35
+     ],
+     "size_in": [
+      2.93,
+      0.5
+     ],
+     "text": "Étape 4"
+    }
+   ]
+  },
+  {
+   "index": 3,
+   "layout": "6_Disposition personnalisée",
+   "shapes": [
+    {
+     "name": "Titre 1",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      1.77,
+      0.2
+     ],
+     "size_in": [
+      9.76,
+      0.0
+     ],
+     "placeholder_idx": 0,
+     "text": "Un déploiement piloté en quatre temps"
+    },
+    {
+     "name": "Espace réservé du numéro de diapositive 2",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      0.25,
+      7.22
+     ],
+     "size_in": [
+      0.33,
+      0.17
+     ],
+     "placeholder_idx": 15,
+     "text": "7"
+    },
+    {
+     "name": "Sous-titre",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.77,
+      0.73
+     ],
+     "size_in": [
+      10.5,
+      0.35
+     ],
+     "text": "Une intervention initiale, puis l'autonomie des équipes"
+    },
+    {
+     "name": "Colonne corps",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      1.75
+     ],
+     "size_in": [
+      2.76,
+      3.9
+     ]
+    },
+    {
+     "name": "Colonne bandeau",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      1.75
+     ],
+     "size_in": [
+      2.76,
+      0.68
+     ]
+    },
+    {
+     "name": "Colonne bandeau texte",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.03,
+      1.75
+     ],
+     "size_in": [
+      2.36,
+      0.68
+     ],
+     "text": "01 · CADRER"
+    },
+    {
+     "name": "Colonne contenu",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.03,
+      2.59
+     ],
+     "size_in": [
+      2.36,
+      2.92
+     ],
+     "text": "État des lieux et cas d'usage prioritaires\nCadrage sécurité et conformité\nPremiers gains mesurés"
+    },
+    {
+     "name": "Colonne corps",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      3.76,
+      1.75
+     ],
+     "size_in": [
+      2.76,
+      3.9
+     ]
+    },
+    {
+     "name": "Colonne bandeau",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      3.76,
+      1.75
+     ],
+     "size_in": [
+      2.76,
+      0.68
+     ]
+    },
+    {
+     "name": "Colonne bandeau texte",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      3.96,
+      1.75
+     ],
+     "size_in": [
+      2.36,
+      0.68
+     ],
+     "text": "02 · METTRE À DISPOSITION"
+    },
+    {
+     "name": "Colonne contenu",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      3.96,
+      2.59
+     ],
+     "size_in": [
+      2.36,
+      2.92
+     ],
+     "text": "Starter kit déployé sur les postes\nParcours de formation initiale\nAccès aux outils et aux environnements"
+    },
+    {
+     "name": "Colonne corps",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      6.69,
+      1.75
+     ],
+     "size_in": [
+      2.76,
+      3.9
+     ]
+    },
+    {
+     "name": "Colonne bandeau",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      6.69,
+      1.75
+     ],
+     "size_in": [
+      2.76,
+      0.68
+     ]
+    },
+    {
+     "name": "Colonne bandeau texte",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      6.89,
+      1.75
+     ],
+     "size_in": [
+      2.36,
+      0.68
+     ],
+     "text": "03 · ACCOMPAGNER"
+    },
+    {
+     "name": "Colonne contenu",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      6.89,
+      2.59
+     ],
+     "size_in": [
+      2.36,
+      2.92
+     ],
+     "text": "Un référent identifié et outillé\nAccompagne les équipes au quotidien\nDiffuse les bonnes pratiques"
+    },
+    {
+     "name": "Colonne corps",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      9.62,
+      1.75
+     ],
+     "size_in": [
+      2.76,
+      3.9
+     ]
+    },
+    {
+     "name": "Colonne bandeau",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      9.62,
+      1.75
+     ],
+     "size_in": [
+      2.76,
+      0.68
+     ]
+    },
+    {
+     "name": "Colonne bandeau texte",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      9.82,
+      1.75
+     ],
+     "size_in": [
+      2.36,
+      0.68
+     ],
+     "text": "04 · AMÉLIORER"
+    },
+    {
+     "name": "Colonne contenu",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      9.82,
+      2.59
+     ],
+     "size_in": [
+      2.36,
+      2.92
+     ],
+     "text": "Retours d'usage collectés et analysés\nNouveaux cas d'usage au fil des phases\nRègles et outils ajustés en continu"
+    },
+    {
+     "name": "Bandeau à retenir",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      6.0
+     ],
+     "size_in": [
+      11.55,
+      0.85
+     ]
+    },
+    {
+     "name": "Texte à retenir",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.13,
+      6.14
+     ],
+     "size_in": [
+      10.95,
+      0.57
+     ],
+     "text": "Le fil conducteur : mesurer à chaque étape, capitaliser les retours, et faire monter les équipes en autonomie."
+    },
+    {
+     "name": "Picture 22",
+     "type": "PICTURE",
+     "pos_in": [
+      11.55,
+      0.21
+     ],
+     "size_in": [
+      1.53,
+      0.39
+     ]
+    }
+   ]
+  },
+  {
+   "index": 4,
+   "layout": "7_Disposition personnalisée",
+   "shapes": [
+    {
+     "name": "Titre 1",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      1.77,
+      0.2
+     ],
+     "size_in": [
+      9.76,
+      0.0
+     ],
+     "placeholder_idx": 0,
+     "text": "Retour d'expérience"
+    },
+    {
+     "name": "Espace réservé du numéro de diapositive 2",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      0.25,
+      7.1
+     ],
+     "size_in": [
+      0.33,
+      0.17
+     ],
+     "placeholder_idx": 15,
+     "text": "21"
+    },
+    {
+     "name": "Espace réservé du texte 4",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      1.92,
+      0.7
+     ],
+     "size_in": [
+      11.25,
+      0.34
+     ],
+     "placeholder_idx": 16,
+     "text": "Des chiffres qui parlent : la preuve par la mesure"
+    },
+    {
+     "name": "Carte KPI",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      1.62
+     ],
+     "size_in": [
+      2.68,
+      2.05
+     ]
+    },
+    {
+     "name": "KPI valeur",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.08,
+      1.9
+     ],
+     "size_in": [
+      2.18,
+      0.55
+     ],
+     "text": "−50 %"
+    },
+    {
+     "name": "KPI légende",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.08,
+      2.57
+     ],
+     "size_in": [
+      2.18,
+      0.85
+     ],
+     "text": "de temps sur le cycle traité — mesure à confirmer à l'échelle"
+    },
+    {
+     "name": "Carte KPI",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      3.79,
+      1.62
+     ],
+     "size_in": [
+      2.68,
+      2.05
+     ]
+    },
+    {
+     "name": "KPI valeur",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      4.04,
+      1.9
+     ],
+     "size_in": [
+      2.18,
+      0.55
+     ],
+     "text": "96 000"
+    },
+    {
+     "name": "KPI légende",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      4.04,
+      2.57
+     ],
+     "size_in": [
+      2.18,
+      0.85
+     ],
+     "text": "lignes de code produites, relues et intégrées — dont 17 000 lignes de tests"
+    },
+    {
+     "name": "Carte KPI",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      6.75,
+      1.62
+     ],
+     "size_in": [
+      2.68,
+      2.05
+     ]
+    },
+    {
+     "name": "KPI valeur",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      7.0,
+      1.9
+     ],
+     "size_in": [
+      2.18,
+      0.55
+     ],
+     "text": "1 055"
+    },
+    {
+     "name": "KPI légende",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      7.0,
+      2.57
+     ],
+     "size_in": [
+      2.18,
+      0.85
+     ],
+     "text": "tests verts exécutés à chaque étape du flux — la qualité est vérifiée par la plateforme"
+    },
+    {
+     "name": "Carte KPI",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      9.7,
+      1.62
+     ],
+     "size_in": [
+      2.68,
+      2.05
+     ]
+    },
+    {
+     "name": "KPI valeur",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      9.95,
+      1.9
+     ],
+     "size_in": [
+      2.18,
+      0.55
+     ],
+     "text": "112"
+    },
+    {
+     "name": "KPI légende",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      9.95,
+      2.57
+     ],
+     "size_in": [
+      2.18,
+      0.85
+     ],
+     "text": "décisions tracées et justifiées — auditabilité native"
+    },
+    {
+     "name": "Phrase lead",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      0.83,
+      3.98
+     ],
+     "size_in": [
+      11.55,
+      0.32
+     ],
+     "text": "Pourquoi ça marche — la méthode compte autant que l'outil :"
+    },
+    {
+     "name": "Chevron 0",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      4.42
+     ],
+     "size_in": [
+      3.02,
+      0.95
+     ],
+     "text": "Contrat d'interface validé avant chaque tranche"
+    },
+    {
+     "name": "Chevron 1",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      3.67,
+      4.42
+     ],
+     "size_in": [
+      3.02,
+      0.95
+     ],
+     "text": "Développement back et front en parallèle"
+    },
+    {
+     "name": "Chevron 2",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      6.52,
+      4.42
+     ],
+     "size_in": [
+      3.02,
+      0.95
+     ],
+     "text": "Build, tests, relecture par un agent indépendant"
+    },
+    {
+     "name": "Chevron 3",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      9.36,
+      4.42
+     ],
+     "size_in": [
+      3.02,
+      0.95
+     ],
+     "text": "Durées, prompts, décisions consignés à chaque étape"
+    },
+    {
+     "name": "Bandeau à retenir",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      5.75
+     ],
+     "size_in": [
+      11.55,
+      1.05
+     ]
+    },
+    {
+     "name": "Texte à retenir",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.13,
+      5.89
+     ],
+     "size_in": [
+      10.95,
+      0.77
+     ],
+     "text": "1 développeur superviseur + 1 agent orchestrateur + 6 agents spécialisés (concepteur, dev-back, dev-front, testeur, véri"
+    },
+    {
+     "name": "Picture 24",
+     "type": "PICTURE",
+     "pos_in": [
+      11.55,
+      0.21
+     ],
+     "size_in": [
+      1.53,
+      0.39
+     ]
+    }
+   ]
+  },
+  {
+   "index": 5,
+   "layout": "7_Disposition personnalisée",
+   "shapes": [
+    {
+     "name": "Titre 1",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      1.77,
+      0.2
+     ],
+     "size_in": [
+      9.76,
+      0.0
+     ],
+     "placeholder_idx": 0,
+     "text": "La vision cible"
+    },
+    {
+     "name": "Espace réservé du numéro de diapositive 2",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      0.25,
+      7.1
+     ],
+     "size_in": [
+      0.33,
+      0.17
+     ],
+     "placeholder_idx": 15,
+     "text": "16"
+    },
+    {
+     "name": "Sous-titre",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.77,
+      0.73
+     ],
+     "size_in": [
+      10.5,
+      0.35
+     ],
+     "text": "L'agent exécute ; l'humain décide de ce qui part en production"
+    },
+    {
+     "name": "Colonne corps",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      1.65
+     ],
+     "size_in": [
+      2.76,
+      2.95
+     ]
+    },
+    {
+     "name": "Colonne bandeau",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      1.65
+     ],
+     "size_in": [
+      2.76,
+      0.8
+     ]
+    },
+    {
+     "name": "Colonne bandeau texte",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.03,
+      1.65
+     ],
+     "size_in": [
+      2.36,
+      0.8
+     ],
+     "text": "L'agent, cheville ouvrière"
+    },
+    {
+     "name": "Colonne contenu",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.03,
+      2.61
+     ],
+     "size_in": [
+      2.36,
+      1.85
+     ],
+     "text": "Un agent reçoit un brief, crée une branche, code, teste, ouvre une Pull Request et rend compte. La forge devient le socl"
+    },
+    {
+     "name": "Colonne corps",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      3.76,
+      1.65
+     ],
+     "size_in": [
+      2.76,
+      2.95
+     ]
+    },
+    {
+     "name": "Colonne bandeau",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      3.76,
+      1.65
+     ],
+     "size_in": [
+      2.76,
+      0.8
+     ]
+    },
+    {
+     "name": "Colonne bandeau texte",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      3.96,
+      1.65
+     ],
+     "size_in": [
+      2.36,
+      0.8
+     ],
+     "text": "L'humain, maître des décisions"
+    },
+    {
+     "name": "Colonne contenu",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      3.96,
+      2.61
+     ],
+     "size_in": [
+      2.36,
+      1.85
+     ],
+     "text": "Priorisation, approbation des fusions, mises en production, arbitrage des incidents : les agents exécutent, les humains "
+    },
+    {
+     "name": "Colonne corps",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      6.69,
+      1.65
+     ],
+     "size_in": [
+      2.76,
+      2.95
+     ]
+    },
+    {
+     "name": "Colonne bandeau",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      6.69,
+      1.65
+     ],
+     "size_in": [
+      2.76,
+      0.8
+     ]
+    },
+    {
+     "name": "Colonne bandeau texte",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      6.89,
+      1.65
+     ],
+     "size_in": [
+      2.36,
+      0.8
+     ],
+     "text": "Un flux gouverné par construction"
+    },
+    {
+     "name": "Colonne contenu",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      6.89,
+      2.61
+     ],
+     "size_in": [
+      2.36,
+      1.85
+     ],
+     "text": "Des seuils de qualité exprimés en code s'appliquent à chaque PR ; chaque action d'agent est tracée et attribuée dans la "
+    },
+    {
+     "name": "Colonne corps",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      9.62,
+      1.65
+     ],
+     "size_in": [
+      2.76,
+      2.95
+     ]
+    },
+    {
+     "name": "Colonne bandeau",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      9.62,
+      1.65
+     ],
+     "size_in": [
+      2.76,
+      0.8
+     ]
+    },
+    {
+     "name": "Colonne bandeau texte",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      9.82,
+      1.65
+     ],
+     "size_in": [
+      2.36,
+      0.8
+     ],
+     "text": "Un socle zéro confiance"
+    },
+    {
+     "name": "Colonne contenu",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      9.82,
+      2.61
+     ],
+     "size_in": [
+      2.36,
+      1.85
+     ],
+     "text": "Chaque agent s'exécute en bac à sable, sans accès direct au réseau ; l'IA pilotée ne dégrade pas la qualité, elle la ren"
+    },
+    {
+     "name": "Phrase lead",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      0.83,
+      4.85
+     ],
+     "size_in": [
+      11.55,
+      0.32
+     ],
+     "text": "Le flux de bout en bout, de l'idéation à l'exploitation :"
+    },
+    {
+     "name": "Chevron 0",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      5.28
+     ],
+     "size_in": [
+      1.8,
+      0.5
+     ],
+     "text": "Idée"
+    },
+    {
+     "name": "Chevron 1",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      2.46,
+      5.28
+     ],
+     "size_in": [
+      1.8,
+      0.5
+     ],
+     "text": "Spécifs"
+    },
+    {
+     "name": "Chevron 2",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      4.08,
+      5.28
+     ],
+     "size_in": [
+      1.8,
+      0.5
+     ],
+     "text": "Dév"
+    },
+    {
+     "name": "Chevron 3",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      5.71,
+      5.28
+     ],
+     "size_in": [
+      1.8,
+      0.5
+     ],
+     "text": "Tests"
+    },
+    {
+     "name": "Chevron 4",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      7.33,
+      5.28
+     ],
+     "size_in": [
+      1.8,
+      0.5
+     ],
+     "text": "PR & CI"
+    },
+    {
+     "name": "Chevron 5",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      8.96,
+      5.28
+     ],
+     "size_in": [
+      1.8,
+      0.5
+     ],
+     "text": "Mise en prod"
+    },
+    {
+     "name": "Chevron 6",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      10.58,
+      5.28
+     ],
+     "size_in": [
+      1.8,
+      0.5
+     ],
+     "text": "Run"
+    },
+    {
+     "name": "Phrase de clôture",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      0.83,
+      6.05
+     ],
+     "size_in": [
+      11.55,
+      0.8
+     ],
+     "text": "Décisions humaines aux points clés — brief, fusion, mise en production, incidents — exécution par les agents partout ail"
+    },
+    {
+     "name": "Picture 29",
+     "type": "PICTURE",
+     "pos_in": [
+      11.55,
+      0.21
+     ],
+     "size_in": [
+      1.53,
+      0.39
+     ]
+    }
+   ]
+  },
+  {
+   "index": 6,
+   "layout": "7_Disposition personnalisée",
+   "shapes": [
+    {
+     "name": "Titre 1",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      1.77,
+      0.2
+     ],
+     "size_in": [
+      9.76,
+      0.0
+     ],
+     "placeholder_idx": 0,
+     "text": "L'architecture de déploiement"
+    },
+    {
+     "name": "Espace réservé du numéro de diapositive 2",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      0.25,
+      7.1
+     ],
+     "size_in": [
+      0.33,
+      0.17
+     ],
+     "placeholder_idx": 15,
+     "text": "16"
+    },
+    {
+     "name": "Sous-titre",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.77,
+      0.73
+     ],
+     "size_in": [
+      10.5,
+      0.35
+     ],
+     "text": "De l'intention jusqu'à l'activation en production"
+    },
+    {
+     "name": "Phrase lead",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      0.83,
+      1.52
+     ],
+     "size_in": [
+      11.55,
+      0.32
+     ],
+     "text": "Un seul fil, sans rupture : les mêmes principes de l'intention à l'activation."
+    },
+    {
+     "name": "Pastille 01",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      1.91,
+      2.12
+     ],
+     "size_in": [
+      0.6,
+      0.6
+     ],
+     "text": "01"
+    },
+    {
+     "name": "Invite",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      2.2,
+      2.72
+     ],
+     "size_in": [
+      0.01,
+      0.15
+     ]
+    },
+    {
+     "name": "Chevron 0",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      2.88
+     ],
+     "size_in": [
+      2.76,
+      0.5
+     ],
+     "text": "Intention"
+    },
+    {
+     "name": "Sous-liste 01",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      0.83,
+      3.62
+     ],
+     "size_in": [
+      2.76,
+      2.2
+     ],
+     "text": "Brief écrit : source unique de vérité\nContrats d'interface validés avant le code\nSpécifications et tests dérivés du même"
+    },
+    {
+     "name": "Pastille 02",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      4.84,
+      2.12
+     ],
+     "size_in": [
+      0.6,
+      0.6
+     ],
+     "text": "02"
+    },
+    {
+     "name": "Invite",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      5.13,
+      2.72
+     ],
+     "size_in": [
+      0.01,
+      0.15
+     ]
+    },
+    {
+     "name": "Chevron 0",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      3.76,
+      2.88
+     ],
+     "size_in": [
+      2.76,
+      0.5
+     ],
+     "text": "Construction"
+    },
+    {
+     "name": "Sous-liste 02",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      3.76,
+      3.62
+     ],
+     "size_in": [
+      2.76,
+      2.2
+     ],
+     "text": "PR, CI renforcée, revues systématiques\nSeuils de qualité en code\nChaque action tracée et attribuée"
+    },
+    {
+     "name": "Pastille 03",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      7.77,
+      2.12
+     ],
+     "size_in": [
+      0.6,
+      0.6
+     ],
+     "text": "03"
+    },
+    {
+     "name": "Invite",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      8.06,
+      2.72
+     ],
+     "size_in": [
+      0.01,
+      0.15
+     ]
+    },
+    {
+     "name": "Chevron 0",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      6.69,
+      2.88
+     ],
+     "size_in": [
+      2.76,
+      0.5
+     ],
+     "text": "Déploiement"
+    },
+    {
+     "name": "Sous-liste 03",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      6.69,
+      3.62
+     ],
+     "size_in": [
+      2.76,
+      2.2
+     ],
+     "text": "Déployer n'est pas activer\nLe feature switch découple la mise en production de l'exposition"
+    },
+    {
+     "name": "Pastille 04",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      10.7,
+      2.12
+     ],
+     "size_in": [
+      0.6,
+      0.6
+     ],
+     "text": "04"
+    },
+    {
+     "name": "Invite",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      11.0,
+      2.72
+     ],
+     "size_in": [
+      0.01,
+      0.15
+     ]
+    },
+    {
+     "name": "Chevron 0",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      9.62,
+      2.88
+     ],
+     "size_in": [
+      2.76,
+      0.5
+     ],
+     "text": "Activation"
+    },
+    {
+     "name": "Sous-liste 04",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      9.62,
+      3.62
+     ],
+     "size_in": [
+      2.76,
+      2.2
+     ],
+     "text": "Activation progressive, par population\nRollback instantané, sans redéploiement\nQualité vérifiée par la plateforme"
+    },
+    {
+     "name": "Bandeau à retenir",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      6.0
+     ],
+     "size_in": [
+      11.55,
+      0.85
+     ]
+    },
+    {
+     "name": "Texte à retenir",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.13,
+      6.14
+     ],
+     "size_in": [
+      10.95,
+      0.57
+     ],
+     "text": "Une chaîne gouvernée de bout en bout : les mêmes garde-fous de l'intention à l'activation des fonctionnalités en product"
+    },
+    {
+     "name": "Picture 23",
+     "type": "PICTURE",
+     "pos_in": [
+      11.55,
+      0.21
+     ],
+     "size_in": [
+      1.53,
+      0.39
+     ]
+    }
+   ]
+  },
+  {
+   "index": 7,
+   "layout": "7_Disposition personnalisée",
+   "shapes": [
+    {
+     "name": "Titre 1",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      1.77,
+      0.2
+     ],
+     "size_in": [
+      9.76,
+      0.0
+     ],
+     "placeholder_idx": 0,
+     "text": "Un changement accompagné"
+    },
+    {
+     "name": "Espace réservé du numéro de diapositive 2",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      0.25,
+      7.1
+     ],
+     "size_in": [
+      0.33,
+      0.17
+     ],
+     "placeholder_idx": 15,
+     "text": "16"
+    },
+    {
+     "name": "Sous-titre",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.77,
+      0.73
+     ],
+     "size_in": [
+      10.5,
+      0.35
+     ],
+     "text": "Conduite du changement, organisation et conduite des projets évoluent ensemble"
+    },
+    {
+     "name": "Colonne corps",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      1.75
+     ],
+     "size_in": [
+      3.74,
+      3.9
+     ]
+    },
+    {
+     "name": "Colonne bandeau",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      1.75
+     ],
+     "size_in": [
+      3.74,
+      0.68
+     ]
+    },
+    {
+     "name": "Colonne bandeau texte",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.03,
+      1.75
+     ],
+     "size_in": [
+      3.34,
+      0.68
+     ],
+     "text": "CONDUITE DU CHANGEMENT"
+    },
+    {
+     "name": "Colonne contenu",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.03,
+      2.59
+     ],
+     "size_in": [
+      3.34,
+      2.92
+     ],
+     "text": "Communication régulière : vision, étapes, résultats mesurés\nÉquipes impliquées dès l'état des lieux\nAppropriation progre"
+    },
+    {
+     "name": "Colonne corps",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      4.74,
+      1.75
+     ],
+     "size_in": [
+      3.74,
+      3.9
+     ]
+    },
+    {
+     "name": "Colonne bandeau",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      4.74,
+      1.75
+     ],
+     "size_in": [
+      3.74,
+      0.68
+     ]
+    },
+    {
+     "name": "Colonne bandeau texte",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      4.94,
+      1.75
+     ],
+     "size_in": [
+      3.34,
+      0.68
+     ],
+     "text": "ÉVOLUTION DE L'ORGANISATION"
+    },
+    {
+     "name": "Colonne contenu",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      4.94,
+      2.59
+     ],
+     "size_in": [
+      3.34,
+      2.92
+     ],
+     "text": "Nouveaux rôles : référent IA, pilote de flotte\nÉquipes réduites et agiles\nMontée en compétences continue"
+    },
+    {
+     "name": "Colonne corps",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      8.65,
+      1.75
+     ],
+     "size_in": [
+      3.74,
+      3.9
+     ]
+    },
+    {
+     "name": "Colonne bandeau",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      8.65,
+      1.75
+     ],
+     "size_in": [
+      3.74,
+      0.68
+     ]
+    },
+    {
+     "name": "Colonne bandeau texte",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      8.85,
+      1.75
+     ],
+     "size_in": [
+      3.34,
+      0.68
+     ],
+     "text": "CONDUITE DES PROJETS"
+    },
+    {
+     "name": "Colonne contenu",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      8.85,
+      2.59
+     ],
+     "size_in": [
+      3.34,
+      2.92
+     ],
+     "text": "Le brief écrit devient le livrable clé\nFile de tâches priorisée : unique source de vérité\nPilotage par l'intention : obj"
+    },
+    {
+     "name": "Bandeau à retenir",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      6.0
+     ],
+     "size_in": [
+      11.55,
+      0.85
+     ]
+    },
+    {
+     "name": "Texte à retenir",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.13,
+      6.14
+     ],
+     "size_in": [
+      10.95,
+      0.57
+     ],
+     "text": "Dans la boucle à haute agilité, l'abandon — décidé, assumé et consigné — vaut autant que le succès : expérimenter devien"
+    },
+    {
+     "name": "Picture 18",
+     "type": "PICTURE",
+     "pos_in": [
+      11.55,
+      0.21
+     ],
+     "size_in": [
+      1.53,
+      0.39
+     ]
+    }
+   ]
+  },
+  {
+   "index": 8,
+   "layout": "6_Disposition personnalisée",
+   "shapes": [
+    {
+     "name": "Titre 1",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      1.77,
+      0.2
+     ],
+     "size_in": [
+      9.76,
+      0.0
+     ],
+     "placeholder_idx": 0,
+     "text": "Nous vous accompagnons à chaque étape"
+    },
+    {
+     "name": "Espace réservé du numéro de diapositive 2",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      0.25,
+      7.22
+     ],
+     "size_in": [
+      0.33,
+      0.17
+     ],
+     "placeholder_idx": 15,
+     "text": "7"
+    },
+    {
+     "name": "Sous-titre",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.77,
+      0.73
+     ],
+     "size_in": [
+      10.5,
+      0.35
+     ],
+     "text": "Une équipe dédiée, du cadrage à votre autonomie"
+    },
+    {
+     "name": "Conteneur Cadrer & démarrer",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      2.05
+     ],
+     "size_in": [
+      3.65,
+      3.85
+     ]
+    },
+    {
+     "name": "Titre conteneur Cadrer & démarrer",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.08,
+      2.85
+     ],
+     "size_in": [
+      3.15,
+      0.62
+     ],
+     "text": "Cadrer & démarrer"
+    },
+    {
+     "name": "Carte interne 1",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      1.08,
+      3.57
+     ],
+     "size_in": [
+      3.15,
+      0.96
+     ]
+    },
+    {
+     "name": "Texte carte interne 1",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.25,
+      3.65
+     ],
+     "size_in": [
+      2.81,
+      0.81
+     ],
+     "text": "État des lieux et sélection des cas d'usage à fort rapport gains/risque"
+    },
+    {
+     "name": "Carte interne 2",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      1.08,
+      4.68
+     ],
+     "size_in": [
+      3.15,
+      0.96
+     ]
+    },
+    {
+     "name": "Texte carte interne 2",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.25,
+      4.76
+     ],
+     "size_in": [
+      2.81,
+      0.81
+     ],
+     "text": "Starter kit et cadrage sécurité"
+    },
+    {
+     "name": "Pastille icône",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      2.36,
+      2.17
+     ],
+     "size_in": [
+      0.6,
+      0.6
+     ]
+    },
+    {
+     "name": "Icône",
+     "type": "PICTURE",
+     "pos_in": [
+      2.5,
+      2.31
+     ],
+     "size_in": [
+      0.32,
+      0.32
+     ]
+    },
+    {
+     "name": "Conteneur Former & faire monte",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      4.78,
+      2.05
+     ],
+     "size_in": [
+      3.65,
+      3.85
+     ]
+    },
+    {
+     "name": "Titre conteneur Former & faire monte",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      5.03,
+      2.85
+     ],
+     "size_in": [
+      3.15,
+      0.62
+     ],
+     "text": "Former & faire monter"
+    },
+    {
+     "name": "Carte interne 1",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      5.03,
+      3.57
+     ],
+     "size_in": [
+      3.15,
+      0.96
+     ]
+    },
+    {
+     "name": "Texte carte interne 1",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      5.2,
+      3.65
+     ],
+     "size_in": [
+      2.81,
+      0.81
+     ],
+     "text": "Formation, binômage et référent IA"
+    },
+    {
+     "name": "Carte interne 2",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      5.03,
+      4.68
+     ],
+     "size_in": [
+      3.15,
+      0.96
+     ]
+    },
+    {
+     "name": "Texte carte interne 2",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      5.2,
+      4.76
+     ],
+     "size_in": [
+      2.81,
+      0.81
+     ],
+     "text": "Vos équipes s'approprient les outils et les bonnes pratiques"
+    },
+    {
+     "name": "Pastille icône",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      6.31,
+      2.17
+     ],
+     "size_in": [
+      0.6,
+      0.6
+     ]
+    },
+    {
+     "name": "Icône",
+     "type": "PICTURE",
+     "pos_in": [
+      6.45,
+      2.31
+     ],
+     "size_in": [
+      0.32,
+      0.32
+     ]
+    },
+    {
+     "name": "Conteneur Industrialiser & tra",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      8.73,
+      2.05
+     ],
+     "size_in": [
+      3.65,
+      3.85
+     ]
+    },
+    {
+     "name": "Titre conteneur Industrialiser & tra",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      8.98,
+      2.85
+     ],
+     "size_in": [
+      3.15,
+      0.62
+     ],
+     "text": "Industrialiser & transmettre"
+    },
+    {
+     "name": "Carte interne 1",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      8.98,
+      3.57
+     ],
+     "size_in": [
+      3.15,
+      0.96
+     ]
+    },
+    {
+     "name": "Texte carte interne 1",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      9.15,
+      3.65
+     ],
+     "size_in": [
+      2.81,
+      0.81
+     ],
+     "text": "Intégration à votre CI/CD, gouvernance"
+    },
+    {
+     "name": "Carte interne 2",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      8.98,
+      4.68
+     ],
+     "size_in": [
+      3.15,
+      0.96
+     ]
+    },
+    {
+     "name": "Texte carte interne 2",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      9.15,
+      4.76
+     ],
+     "size_in": [
+      2.81,
+      0.81
+     ],
+     "text": "Mesures, retours d'expérience et transfert complet : vous pilotez"
+    },
+    {
+     "name": "Pastille icône",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      10.26,
+      2.17
+     ],
+     "size_in": [
+      0.6,
+      0.6
+     ]
+    },
+    {
+     "name": "Icône",
+     "type": "PICTURE",
+     "pos_in": [
+      10.4,
+      2.31
+     ],
+     "size_in": [
+      0.32,
+      0.32
+     ]
+    },
+    {
+     "name": "Pilule à retenir",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      6.25
+     ],
+     "size_in": [
+      11.55,
+      0.52
+     ]
+    },
+    {
+     "name": "Texte pilule",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.23,
+      6.25
+     ],
+     "size_in": [
+      10.75,
+      0.52
+     ],
+     "text": "Objectif : votre autonomie — des gains mesurés à chaque phase, des équipes qui avancent seules."
+    },
+    {
+     "name": "Picture 30",
+     "type": "PICTURE",
+     "pos_in": [
+      11.55,
+      0.21
+     ],
+     "size_in": [
+      1.53,
+      0.39
+     ]
+    }
+   ]
+  },
+  {
+   "index": 9,
+   "layout": "6_Disposition personnalisée",
+   "shapes": [
+    {
+     "name": "Picture 3",
+     "type": "PICTURE",
+     "pos_in": [
+      0.0,
+      0.0
+     ],
+     "size_in": [
+      13.33,
+      7.5
+     ]
+    },
+    {
+     "name": "Titre 1",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      1.77,
+      0.2
+     ],
+     "size_in": [
+      9.76,
+      0.0
+     ],
+     "placeholder_idx": 0,
+     "text": "À retenir"
+    },
+    {
+     "name": "Espace réservé du numéro de diapositive 2",
+     "type": "PLACEHOLDER",
+     "pos_in": [
+      0.25,
+      7.22
+     ],
+     "size_in": [
+      0.33,
+      0.17
+     ],
+     "placeholder_idx": 15,
+     "text": "7"
+    },
+    {
+     "name": "Sous-titre",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.77,
+      0.78
+     ],
+     "size_in": [
+      10.0,
+      0.35
+     ],
+     "text": "Trois messages et une prochaine étape"
+    },
+    {
+     "name": "Pastille 1",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      1.85
+     ],
+     "size_in": [
+      0.6,
+      0.6
+     ],
+     "text": "1"
+    },
+    {
+     "name": "Message titre",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.68,
+      1.85
+     ],
+     "size_in": [
+      10.7,
+      0.35
+     ],
+     "text": "Premier message"
+    },
+    {
+     "name": "Message corps",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.68,
+      2.27
+     ],
+     "size_in": [
+      10.7,
+      0.6
+     ],
+     "text": "Le message en une ligne : ce qu'il faut retenir, avec sa preuve ou sa conséquence."
+    },
+    {
+     "name": "Pastille 2",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      3.07
+     ],
+     "size_in": [
+      0.6,
+      0.6
+     ],
+     "text": "2"
+    },
+    {
+     "name": "Message titre",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.68,
+      3.07
+     ],
+     "size_in": [
+      10.7,
+      0.35
+     ],
+     "text": "Deuxième message"
+    },
+    {
+     "name": "Message corps",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.68,
+      3.49
+     ],
+     "size_in": [
+      10.7,
+      0.6
+     ],
+     "text": "Le message en une ligne : ce qu'il faut retenir, avec sa preuve ou sa conséquence."
+    },
+    {
+     "name": "Pastille 3",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      4.29
+     ],
+     "size_in": [
+      0.6,
+      0.6
+     ],
+     "text": "3"
+    },
+    {
+     "name": "Message titre",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.68,
+      4.29
+     ],
+     "size_in": [
+      10.7,
+      0.35
+     ],
+     "text": "Troisième message"
+    },
+    {
+     "name": "Message corps",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.68,
+      4.71
+     ],
+     "size_in": [
+      10.7,
+      0.6
+     ],
+     "text": "Le message en une ligne : ce qu'il faut retenir, avec sa preuve ou sa conséquence."
+    },
+    {
+     "name": "Filet rouge",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      5.85
+     ],
+     "size_in": [
+      11.55,
+      0.04
+     ]
+    },
+    {
+     "name": "Prochaine étape",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      0.83,
+      6.15
+     ],
+     "size_in": [
+      11.55,
+      0.75
+     ],
+     "text": "Prochaine étape : lancer l'état des lieux, retenir les premiers cas d'usage à fort rapport gains/risque et identifier le"
+    }
+   ]
+  },
+  {
+   "index": 10,
+   "layout": "7_Disposition personnalisée",
+   "shapes": [
+    {
+     "name": "Rectangle 3",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.0,
+      0.0
+     ],
+     "size_in": [
+      13.33,
+      7.5
+     ]
+    },
+    {
+     "name": "Image 12",
+     "type": "PICTURE",
+     "pos_in": [
+      9.92,
+      0.22
+     ],
+     "size_in": [
+      3.17,
+      0.81
+     ]
+    },
+    {
+     "name": "Image 13",
+     "type": "PICTURE",
+     "pos_in": [
+      8.24,
+      0.09
+     ],
+     "size_in": [
+      1.61,
+      1.08
+     ]
+    },
+    {
+     "name": "Picture 2",
+     "type": "PICTURE",
+     "pos_in": [
+      5.65,
+      5.7
+     ],
+     "size_in": [
+      2.02,
+      0.95
+     ]
+    },
+    {
+     "name": "Titre fermeture",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.77,
+      0.22
+     ],
+     "size_in": [
+      6.2,
+      0.55
+     ],
+     "text": "À propos de nous"
+    },
+    {
+     "name": "Sous-titre fermeture",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.77,
+      0.9
+     ],
+     "size_in": [
+      6.2,
+      0.6
+     ],
+     "text": "Pour coconstruire le dispositif adapté à votre besoin et vos enjeux"
+    },
+    {
+     "name": "Stadium",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      1.55
+     ],
+     "size_in": [
+      11.55,
+      1.85
+     ]
+    },
+    {
+     "name": "Texte stadium",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.38,
+      1.77
+     ],
+     "size_in": [
+      10.45,
+      1.41
+     ],
+     "text": "Premier bloc : présentation du groupe, expertises et modèle en deux paragraphes courts.\nComplément : marchés couverts et"
+    },
+    {
+     "name": "Stadium",
+     "type": "AUTO_SHAPE",
+     "pos_in": [
+      0.83,
+      3.65
+     ],
+     "size_in": [
+      11.55,
+      1.7
+     ]
+    },
+    {
+     "name": "Texte stadium",
+     "type": "TEXT_BOX",
+     "pos_in": [
+      1.38,
+      3.87
+     ],
+     "size_in": [
+      10.45,
+      1.26
+     ],
+     "text": "Second bloc : engagements et repères (création, implantations, labels) en deux paragraphes courts.\nComplément : exigence"
+    }
+   ]
+  }
+ ],
+ "media": {
+  "svg": [
+   "image3.svg",
+   "image45.svg",
+   "imageS1.svg",
+   "imageS2.svg",
+   "imageS3.svg",
+   "imageS4.svg",
+   "imageS5.svg",
+   "imageS6.svg"
+  ],
+  "images": [
+   "image1.png",
+   "image10.jpeg",
+   "image11.png",
+   "image12.png",
+   "image13.png",
+   "image14.png",
+   "image15.png",
+   "image16.emf",
+   "image17.png",
+   "image18.png",
+   "image19.png",
+   "image2.png",
+   "image20.png",
+   "image22.png",
+   "image23.png",
+   "image24.png",
+   "image26.png",
+   "image27.png",
+   "image28.png",
+   "image30.jpg",
+   "image4.jpeg",
+   "image41.png",
+   "image42.png",
+   "image43.png",
+   "image44.png",
+   "image49.png",
+   "image5.png",
+   "image6.jpeg",
+   "image7.png",
+   "image8.png",
+   "image9.png"
+  ]
+ },
+ "theme": {
+  "colors": {
+   "dk1": "051742",
+   "lt1": "FFFFFF",
+   "dk2": "0055FF",
+   "lt2": "F2F2F2",
+   "accent1": "051742",
+   "accent2": "0055FF",
+   "accent3": "FF5252",
+   "accent4": "F6E9E4",
+   "accent5": "CCDEFF",
+   "accent6": "664FFF",
+   "hlink": "051742",
+   "folHlink": "051742"
+  },
+  "fonts": {
+   "majorFont": "Chillax Semibold",
+   "minorFont": "Chillax"
+  }
+ }
+}

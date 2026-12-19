@@ -1,0 +1,46 @@
+{
+  "output": "demo/deck-demo.pptx",
+  "slides": [
+    {
+      "pattern": "cover",
+      "title": ["Titre de la présentation", "en deux lignes courtes"],
+      "subtitle": "Sous-titre : une phrase d'accroche sur la promesse",
+      "meta": "Direction · Métiers · DSI",
+      "date": "JJ/MM/AAAA"
+    },
+    {
+      "pattern": "spine_cards",
+      "title": "Ce que nous proposons",
+      "subtitle": "Quatre messages pour un déploiement maîtrisé",
+      "cards": [
+        {"num": "01", "title": "Une trajectoire progressive",
+         "body": "De l'analyse de l'existant à la cible complète, intégrée à la plateforme — en quatre phases mesurées."},
+        {"num": "02", "title": "Un déploiement piloté",
+         "body": "État des lieux initial, mise à disposition et formation des équipes, référent IA, amélioration continue."},
+        {"num": "03", "title": "Des preuves, pas des promesses",
+         "body": "Le gain vient de la méthode : contrats, agents spécialisés, revues, mesures à chaque étape."},
+        {"num": "04", "title": "Un changement accompagné",
+         "body": "Conduite du changement, évolution de l'organisation et conduite des projets soutiennent l'ensemble."}
+      ],
+      "lead": "Chaque phase apporte des gains mesurés avant d'étendre le périmètre."
+    },
+    {
+      "pattern": "summary",
+      "title": "À retenir",
+      "intro": "Trois messages et une prochaine étape",
+      "rows": [
+        {"num": "1", "title": "Une trajectoire progressive",
+         "body": "Chaque phase apporte des gains mesurés avant d'étendre le périmètre, jusqu'à la cible intégrée au CI/CD."},
+        {"num": "2", "title": "La méthode fait le gain",
+         "body": "Contrats d'interface, agents spécialisés, revues systématiques, mesures continues — démontré par le POC."},
+        {"num": "3", "title": "L'humain garde la main",
+         "body": "Décisions structurantes, référent IA, conduite du changement : l'IA étend l'ingénierie, elle ne la remplace pas."}
+      ],
+      "next": {
+        "lead": "Prochaine étape : ",
+        "body": "lancer l'état des lieux, retenir les premiers cas d'usage à fort rapport gains/risque et identifier le référent IA — un premier pas mesuré suffit pour démarrer."
+      },
+      "backdrop": "template:assets/backdrop-navy.jpg"
+    }
+  ]
+}
