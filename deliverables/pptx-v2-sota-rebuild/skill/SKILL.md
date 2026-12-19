@@ -69,7 +69,8 @@ the exemplar study (report §2) as code defaults:
   effects (shadow.inherit=False), no form-field leftovers on covers, kickers
   and chevron labels always white (exemplar-faithful, pale bands included),
   title anchor clears the layout watermark zone (2.20 in) and the subtitle
-  shares the title's left x.
+  shares the title's left x (zero glyph insets on both - padding comes
+  from geometry).
 
 `import motifs` and compose slide by slide; the proven orchestrator is the
 v3 rebuild (home-side `data/pptx-v2-sota-rebuild/scratch/rebuild_v3.py`,
@@ -123,6 +124,10 @@ spec → motif library → QA gate → validate.**
   band lead/body - the full-width takeaway-band showcase; the pill variant
   is the `containers` pattern's `pill` param), `chevron_badges` (chevrons
   labels + lead + close - numbered badges over the 5-chevron ladder strip).
+  `takeaway` composes the white sibling of `summary`: three numbered-badge
+  rows (badge + 16 pt navy title + 12 pt body) evenly spaced on the grid
+  above the full-width takeaway band - bare floating text lines are not a
+  SOTA composition.
 - Template resolution: spec `"template"` → `$PPTX_SOTA_TEMPLATE` → the
   bundled copy → the canonical home-side package. `icons_dir` defaults to
   `template:assets/icons` (`template:<path>` resolves inside the template's
@@ -248,9 +253,12 @@ without it stops with a reminder instead of failing mysteriously.
    the rotated-'S' watermark freeform is a no-go zone, the exemplar anchor
    starts the title at 2.20 in; full-bleed backgrounds exempt; degenerate
    placeholder geometry resolves through the layout), and subtitle
-   left-alignment (hard error - the content-slide subtitle, the motif
-   library's `Sous-titre` textbox or the layout's idx-16 placeholder, must
-   share the title block's left anchor).
+   left-alignment (hard error - judged on GLYPH position, box left plus
+   the effective left inset resolved through the layout ph chain, because
+   a title placeholder inheriting the charte's lIns=36000 next to a
+   zero-inset textbox shifts its glyphs 0.04 in even when the boxes share
+   the same left x; the builder zeroes the insets on the title and
+   subtitle placeholders and on every layout's idx-0/idx-16 phs).
    `--strict` also fails on warnings; `--min-pt`, `--tol`, `--span` tune it.
    b. SOTA assertions: `"$PPTX_SKILL_PYTHON" scripts/qa_gate.py <deck.pptx>`
    shape bounds inside the slide (cover-picture horizontal bleed exempt -

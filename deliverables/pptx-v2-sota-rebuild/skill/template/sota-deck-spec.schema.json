@@ -4,7 +4,10 @@
   "title": "SOTA deck-spec — declarative Neosoft-charte deck via the motif library",
   "description": "Consumed by scripts/build_sota_deck.py. Build path: spec -> motif library -> QA gate (lint_geometry + qa_gate) -> validate. Every slide param is optional; omitted params compose generic placeholder content, so {\"pattern\": \"spine_cards\"} alone yields a compliant example slide. One host slide per pattern (the SOTA template carries one example each); template slides whose pattern is absent are dropped.",
   "type": "object",
-  "required": ["output", "slides"],
+  "required": [
+    "output",
+    "slides"
+  ],
   "additionalProperties": false,
   "properties": {
     "template": {
@@ -22,7 +25,9 @@
     "slides": {
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/slide" }
+      "items": {
+        "$ref": "#/$defs/slide"
+      }
     }
   },
   "$defs": {
@@ -30,27 +35,51 @@
       "type": "object",
       "description": "Takeaway band/pill copy: bold lead + regular body.",
       "properties": {
-        "lead": { "type": "string" },
-        "body": { "type": "string" }
+        "lead": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        }
       }
     },
     "slide": {
       "type": "object",
-      "required": ["pattern"],
+      "required": [
+        "pattern"
+      ],
       "additionalProperties": true,
       "properties": {
         "pattern": {
-          "enum": ["cover", "spine_cards", "phase_columns", "kicker_columns",
-                   "kpi_cards", "header_cards", "badge_steps", "navy_columns",
-                   "containers", "summary", "closing", "styled_table",
-                   "takeaway", "chevron_badges"],
+          "enum": [
+            "cover",
+            "spine_cards",
+            "phase_columns",
+            "kicker_columns",
+            "kpi_cards",
+            "header_cards",
+            "badge_steps",
+            "navy_columns",
+            "containers",
+            "summary",
+            "closing",
+            "styled_table",
+            "takeaway",
+            "chevron_badges"
+          ],
           "description": "Which SOTA motif pattern this slide composes (and which template host slide it uses)."
         },
         "title": {
           "description": "Slide title (content patterns: one line, fits the 9.76 in 32 pt block; cover: list of 40 pt white lines)."
         },
-        "subtitle": { "type": "string", "description": "14 pt brand-blue subtitle line under the title." },
-        "lead": { "type": "string", "description": "Bold navy lead-in line above/below the main motif." },
+        "subtitle": {
+          "type": "string",
+          "description": "14 pt brand-blue subtitle line under the title."
+        },
+        "lead": {
+          "type": "string",
+          "description": "Bold navy lead-in line above/below the main motif."
+        },
         "cards": {
           "type": "array",
           "description": "spine_cards: [{num, title, body}] x4 on the navy/blue/red/purple ladder; header_cards: [{title, body}] x4 as header-band cards."
@@ -67,10 +96,22 @@
           "type": "array",
           "description": "Native chevron strip labels (phase_columns: 4 on the band; kpi_cards: 4 chunky; header_cards: 7 flow steps; chevron_badges: 5 ladder steps under numbered badges)."
         },
-        "chevron_colors": { "type": "array", "description": "Optional chevron hex colors; defaults to the sequence ladder." },
-        "invert_last": { "type": "boolean", "default": true, "description": "phase_columns: render the last column as solid navy with light text." },
-        "band": { "$ref": "#/$defs/band" },
-        "close": { "$ref": "#/$defs/band", "description": "header_cards closing paragraph (bold lead + regular body)." },
+        "chevron_colors": {
+          "type": "array",
+          "description": "Optional chevron hex colors; defaults to the sequence ladder."
+        },
+        "invert_last": {
+          "type": "boolean",
+          "default": true,
+          "description": "phase_columns: render the last column as solid navy with light text."
+        },
+        "band": {
+          "$ref": "#/$defs/band"
+        },
+        "close": {
+          "$ref": "#/$defs/band",
+          "description": "header_cards closing paragraph (bold lead + regular body)."
+        },
         "steps": {
           "type": "array",
           "description": "badge_steps: [{num, label, subs[]}] x4 — numbered badge above a chevron with a sub-list beneath."
@@ -79,13 +120,22 @@
           "type": "array",
           "description": "containers: [{heading, icon, cards[]}] x3 — tinted container with white inner cards and an optional Lucide icon chip (icon name without the lucide-/-navy suffix)."
         },
-        "pill": { "type": "string", "description": "containers: brand-blue stadium pill text." },
-        "intro": { "type": "string", "description": "summary: muted intro line under the title." },
+        "pill": {
+          "type": "string",
+          "description": "containers: brand-blue stadium pill text."
+        },
+        "intro": {
+          "type": "string",
+          "description": "summary: muted intro line under the title."
+        },
         "rows": {
           "type": "array",
-          "description": "summary: [{num, title, body}] x3 — numbered badge rows on the navy gradient. takeaway: [{lead, body}] — bold-lead key-point lines above the band."
+          "description": "summary: [{num, title, body}] x3 — numbered badge rows on the navy gradient. takeaway: [{title|lead, body}] x3 — numbered-badge rows (16 pt navy title + 12 pt body, the white sibling of the summary pattern); a trailing em dash on lead is stripped."
         },
-        "next": { "$ref": "#/$defs/band", "description": "summary: next-step line under the red rule." },
+        "next": {
+          "$ref": "#/$defs/band",
+          "description": "summary: next-step line under the red rule."
+        },
         "backdrop": {
           "type": "string",
           "description": "summary: navy gradient image; 'template:assets/backdrop-navy.jpg' resolves inside the template dir. Falls back to a plain navy rectangle when missing."
@@ -94,9 +144,18 @@
           "type": "string",
           "description": "cover: circular-cropped visual placed inside the layout arc ring; omit for a text-only cover."
         },
-        "meta": { "type": "string", "description": "cover: audience/audience line (14 pt muted)." },
-        "date": { "type": "string", "description": "cover: date line (14 pt muted)." },
-        "heading": { "type": "string", "description": "closing: 32 pt red heading." },
+        "meta": {
+          "type": "string",
+          "description": "cover: audience/audience line (14 pt muted)."
+        },
+        "date": {
+          "type": "string",
+          "description": "cover: date line (14 pt muted)."
+        },
+        "heading": {
+          "type": "string",
+          "description": "closing: 32 pt red heading."
+        },
         "blocks": {
           "type": "array",
           "description": "closing: two paragraph lists rendered in outlined stadium rows on the navy background."

@@ -202,6 +202,16 @@ def _place_ph(ph, left, top, width, height):
     ph.width, ph.height = Inches(width), Inches(height)
 
 
+def _zero_insets(sh):
+    """Zero the text insets (spec G10: padding comes from geometry). Left
+    alignment is judged on glyph position - a title placeholder inheriting
+    the charte's lIns=36000 next to a zero-inset subtitle textbox shifts
+    the glyphs 0.04 in apart even when the boxes share the same left x."""
+    tf = sh.text_frame
+    tf.margin_left = tf.margin_right = 0
+    tf.margin_top = tf.margin_bottom = 0
+
+
 def set_title(slide, text, color=None):
     t = title_and_subtitle(slide, text, None)
     # title anchor 2.20 in: clears the layout watermark (right edge 2.08 in)
@@ -209,6 +219,7 @@ def set_title(slide, text, color=None):
     # subtitle sits at 0.73); right edge held at 11.53 so the top-right logo
     # keeps its clearance
     _place_ph(t, 2.20, 0.20, 9.33, 0.50)
+    _zero_insets(t)
     if color:
         for r in t.text_frame.paragraphs[0].runs:
             r.font.color.rgb = RGBColor.from_string(color)
@@ -218,7 +229,7 @@ def set_title(slide, text, color=None):
 def subtitle_box(slide, text):
     """Subtitle: the layout's idx-16 placeholder when present, else an
     identically styled textbox (14 pt brand blue, one line). Left-aligned
-    with the title block (same anchor x) and on the same 0.73 top."""
+    with the title block - same anchor x AND same zero glyph insets."""
     for ph in slide.placeholders:
         if ph.placeholder_format.idx == 16:
             tf = ph.text_frame
@@ -230,6 +241,7 @@ def subtitle_box(slide, text):
             r.font.color.rgb = RGBColor.from_string(BLUE)
             tf.word_wrap = False
             _place_ph(ph, 2.20, 0.73, 9.33, 0.35)
+            _zero_insets(ph)
             return ph
     return add_text(slide, 2.20, 0.73, 9.33, 0.35,
                     [P(text, size=14, bold=True, color=BLUE, leading=1.0)],
@@ -750,27 +762,34 @@ def p_takeaway(slide, s, ctx):
     subtitle_box(slide, s.get("subtitle",
                               "Trois points clés et un message unique"))
     rows = s.get("rows") or [
-        {"lead": "Une trajectoire progressive —",
-         "body": " chaque phase apporte un gain mesuré avant d'étendre le "
+        {"lead": "Une trajectoire progressive",
+         "body": "Chaque phase apporte un gain mesuré avant d'étendre le "
                  "périmètre."},
-        {"lead": "La méthode fait le gain —",
-         "body": " contrats d'interface, agents spécialisés, revues "
+        {"lead": "La méthode fait le gain",
+         "body": "Contrats d'interface, agents spécialisés, revues "
                  "systématiques et mesures continues."},
-        {"lead": "L'humain garde la main —",
-         "body": " l'IA étend l'ingénierie, elle ne la remplace pas."},
+        {"lead": "L'humain garde la main",
+         "body": "L'IA étend l'ingénierie, elle ne la remplace pas."},
     ]
-    y = 2.10
+    # white sibling of the summary pattern: numbered-badge rows with the
+    # same anatomy (badge + 16 pt navy title + 12 pt body), evenly spaced
+    # on the grid - bare floating text lines are not a SOTA composition
+    y = 1.85
     for i, r in enumerate(rows):
-        add_text(slide, MARGIN_L, y, CONTENT_W, 0.60,
-                 [PR([(r.get("lead", "Point clé —"),
-                       {"size": 13.5, "bold": True, "color": NAVY,
-                        "font": SEMIBOLD}),
-                      (r.get("body", " développement du point clé."),
-                       {"size": 13.5, "color": INK, "font": BODY})],
-                     leading=1.15)], name=f"Point clé {i + 1}")
-        y += 0.80
+        lead = (r.get("title") or r.get("lead") or "Point clé").strip()
+        lead = lead.rstrip("— ").strip() or lead
+        body = (r.get("body") or "Corps du point clé.").strip()
+        body = body[:1].upper() + body[1:] if body else body
+        numbered_badge(slide, MARGIN_L + 0.3, y + 0.3, str(i + 1))
+        add_text(slide, MARGIN_L + 0.85, y, CONTENT_W - 0.85, 0.35,
+                 [P(lead, size=16, bold=True, color=NAVY, font=SEMIBOLD,
+                    leading=1.0)], name=f"Point clé {i + 1}")
+        add_text(slide, MARGIN_L + 0.85, y + 0.42, CONTENT_W - 0.85, 0.6,
+                 [P(body, size=12, color=INK, leading=1.15)],
+                 name=f"Point clé corps {i + 1}")
+        y += 1.22
     band = s.get("band") or {}
-    takeaway_band(slide, MARGIN_L, 5.35, CONTENT_W,
+    takeaway_band(slide, MARGIN_L, 5.55, CONTENT_W,
                   band.get("lead", "À retenir : "),
                   band.get("body", "le déploiement réussit par la méthode, "
                                    "pas par un grand soir — des étapes "
@@ -847,6 +866,15 @@ def main():
         "icons_dir": spec.get("icons_dir") or os.path.join(
             os.path.dirname(os.path.abspath(tpl_path)), "assets", "icons"),
     }
+    # layout-level alignment rule: the title and subtitle placeholders carry
+    # zero glyph insets on every layout, so inherited placeholders align
+    # with the builder's zero-inset textboxes (the charte layouts carry
+    # lIns=36000 on title phs, which shifts glyphs 0.04 in right of the
+    # anchor)
+    for lay in prs.slide_masters[0].slide_layouts:
+        for ph in lay.placeholders:
+            if ph.placeholder_format.idx in (0, 16):
+                _zero_insets(ph)
     used = set()
     for s in spec.get("slides", []):
         pat = s.get("pattern")

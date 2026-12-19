@@ -241,7 +241,28 @@ def lint_slide(idx, slide, o, findings):
 
         # subtitle left-alignment: the content-slide subtitle (the motif
         # library's "Sous-titre" textbox or the layout's idx-16 subtitle
-        # placeholder) shares the title block's left anchor
+        # placeholder) shares the title block's left anchor - judged on
+        # GLYPH position (box left + effective left inset), because a
+        # placeholder inheriting the charte's lIns=36000 next to a
+        # zero-inset textbox shifts its glyphs 0.04 in even when the boxes
+        # share the same left x
+        def eff_lins(sh):
+            bp = sh.text_frame._txBody.find(qn("a:bodyPr"))
+            if bp is not None and bp.get("lIns") is not None:
+                return int(bp.get("lIns")) / 914400.0
+            if sh.is_placeholder:
+                try:
+                    idx = sh.placeholder_format.idx
+                    for lph in slide.slide_layout.placeholders:
+                        if lph.placeholder_format.idx == idx:
+                            bp2 = lph.text_frame._txBody.find(qn("a:bodyPr"))
+                            if bp2 is not None and bp2.get("lIns") is not None:
+                                return int(bp2.get("lIns")) / 914400.0
+                except Exception:
+                    pass
+            return 91440 / 914400.0  # OOXML default inset
+
+        tgl = tl + eff_lins(tshape)
         for u in units:
             try:
                 is_sub = (u.name == "Sous-titre"
@@ -251,11 +272,15 @@ def lint_slide(idx, slide, o, findings):
                 continue
             if not is_sub:
                 continue
-            if u.l is None or abs(u.l - tl) > o["tol"]:
+            if u.l is None:
+                continue
+            sgl = u.l + eff_lins(u.shape)
+            if abs(sgl - tgl) > o["tol"]:
                 findings.append((idx, "ERROR",
-                                 f"subtitle {u.name!r} left x {fmt(u.l)} is not "
-                                 f"aligned with the title block (l={fmt(tl)}) - "
-                                 f"the subtitle shares the title's left anchor"))
+                                 f"subtitle {u.name!r} glyph left x {fmt(sgl)} "
+                                 f"is not aligned with the title glyphs "
+                                 f"({fmt(tgl)}) - the subtitle shares the "
+                                 f"title's left anchor"))
 
     # A1 off-canvas + content span (bleed is a design choice the template may
     # make on purpose - render review judges it; overlap stays the hard error)
