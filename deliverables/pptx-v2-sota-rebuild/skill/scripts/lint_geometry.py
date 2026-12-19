@@ -149,7 +149,18 @@ def title_block_bbox(slide):
             if not h:
                 h = ph.height
     if l is None or not w or not h:
-        return None
+        # the layout layer itself can carry degenerate placeholder geometry
+        # (this charte's layouts do); fall back to the charte title band
+        # (top 0.20, height 0.50, subtitle at 0.73) so the title-clearance,
+        # watermark and subtitle-alignment checks stay live
+        if l is None:
+            l = int(2.20 * E)
+        if t is None:
+            t = int(0.20 * E)
+        if not w:
+            w = int(9.33 * E)
+        if not h:
+            h = int(0.50 * E)
     return (l / E, t / E, (l + w) / E, (t + h) / E, tshape)
 
 
@@ -193,12 +204,58 @@ def lint_slide(idx, slide, o, findings):
                 continue
             if u.w >= 0.9 * o["slide_w"] and u.h >= 0.9 * o["slide_h"]:
                 continue  # full-bleed background sits under the title
-            if tl < u.r and u.l < tr and tt < u.b and u.t < tbn:
+            # a degenerate (h=0) text-bearing box still renders its text
+            # line - compare against its effective extent
+            ub = u.b
+            try:
+                if u.h < 0.05 and u.shape.has_text_frame \
+                        and u.shape.text_frame.text.strip():
+                    ub = u.t + 0.28
+            except Exception:
+                pass
+            if tl < u.r and u.l < tr and tt < ub and u.t < tbn:
                 findings.append((idx, "ERROR",
                                  f"title block {tshape.name!r} intersects "
                                  f"{u.name!r} (l={fmt(u.l)} t={fmt(u.t)} "
                                  f"r={fmt(u.r)} b={fmt(u.b)}) - the title must "
                                  f"clear bands, rules, subtitles and the logo zone"))
+        # layout furniture is a no-go zone for the title block - notably the
+        # rotated-'S' watermark freeform on the content layouts (bbox right
+        # edge 2.08 in); the exemplar placement starts the title right of it
+        for sh in slide.slide_layout.shapes:
+            try:
+                if sh.is_placeholder:
+                    continue
+            except Exception:
+                continue
+            if sh.left is None or not sh.width or not sh.height:
+                continue
+            ll, lt = sh.left / 914400.0, sh.top / 914400.0
+            lr, lb = ll + sh.width / 914400.0, lt + sh.height / 914400.0
+            if ll < tr and tl < lr and tt < lb and lt < tbn:
+                findings.append((idx, "ERROR",
+                                 f"title block {tshape.name!r} overlaps layout "
+                                 f"furniture {sh.name!r} (l={ll:.2f}\" t={lt:.2f}\" "
+                                 f"r={lr:.2f}\" b={lb:.2f}\") - the title must "
+                                 f"clear the layout watermark zone"))
+
+        # subtitle left-alignment: the content-slide subtitle (the motif
+        # library's "Sous-titre" textbox or the layout's idx-16 subtitle
+        # placeholder) shares the title block's left anchor
+        for u in units:
+            try:
+                is_sub = (u.name == "Sous-titre"
+                          or (u.shape.is_placeholder
+                              and u.shape.placeholder_format.idx == 16))
+            except Exception:
+                continue
+            if not is_sub:
+                continue
+            if u.l is None or abs(u.l - tl) > o["tol"]:
+                findings.append((idx, "ERROR",
+                                 f"subtitle {u.name!r} left x {fmt(u.l)} is not "
+                                 f"aligned with the title block (l={fmt(tl)}) - "
+                                 f"the subtitle shares the title's left anchor"))
 
     # A1 off-canvas + content span (bleed is a design choice the template may
     # make on purpose - render review judges it; overlap stays the hard error)

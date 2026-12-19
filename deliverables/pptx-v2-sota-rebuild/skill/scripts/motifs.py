@@ -28,7 +28,7 @@ CONTENT_W = CONTENT_R - MARGIN_L    # 11.553
 CONTENT_TOP = 1.5
 GUTTER_COMEX = 0.17
 GUTTER_NEOSOFT = 0.30
-TITLE_X, TITLE_Y = 1.77, 0.20
+TITLE_X, TITLE_Y = 2.20, 0.20
 SUB_Y = 0.73
 
 # ------------------------------------------------------------- palette

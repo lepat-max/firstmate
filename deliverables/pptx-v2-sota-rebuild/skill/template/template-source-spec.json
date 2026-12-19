@@ -1,18 +1,49 @@
 {
-  "comment": "Regenerates the SOTA template package from the delivered v3 deck (11 pattern hosts). Every pattern composes with its generic placeholder content; the cover relies on the layout's arc motif (no visual param), the summary takes the template:assets backdrop default. Regenerate template-manifest.json afterwards with a python-pptx inventory walk if the host composition changes.",
-  "template": "/Users/p.corteel/firstmate/data/pptx-v2-sota-rebuild/deployment-ia-dsi-neosoft-v3.pptx",
+  "comment": "Regenerates the SOTA template package from itself (the 14 pattern hosts in PATTERN_HOSTS order; composers fill the generic placeholder content). The cover relies on the layout's arc motif (no visual param), the summary takes the template:assets backdrop default. Regenerate template-manifest.json afterwards with a python-pptx inventory walk whenever the host composition changes.",
+  "template": "/Users/p.corteel/firstmate/data/pptx-templates/sota-v3/sota-template.pptx",
   "output": "/Users/p.corteel/firstmate/data/pptx-templates/sota-v3/sota-template.pptx",
   "slides": [
-    {"pattern": "cover"},
-    {"pattern": "spine_cards"},
-    {"pattern": "phase_columns"},
-    {"pattern": "kicker_columns"},
-    {"pattern": "kpi_cards"},
-    {"pattern": "header_cards"},
-    {"pattern": "badge_steps"},
-    {"pattern": "navy_columns"},
-    {"pattern": "containers"},
-    {"pattern": "summary"},
-    {"pattern": "closing"}
+    {
+      "pattern": "cover"
+    },
+    {
+      "pattern": "spine_cards"
+    },
+    {
+      "pattern": "phase_columns"
+    },
+    {
+      "pattern": "kicker_columns"
+    },
+    {
+      "pattern": "kpi_cards"
+    },
+    {
+      "pattern": "header_cards"
+    },
+    {
+      "pattern": "badge_steps"
+    },
+    {
+      "pattern": "navy_columns"
+    },
+    {
+      "pattern": "containers"
+    },
+    {
+      "pattern": "summary"
+    },
+    {
+      "pattern": "closing"
+    },
+    {
+      "pattern": "styled_table"
+    },
+    {
+      "pattern": "takeaway"
+    },
+    {
+      "pattern": "chevron_badges"
+    }
   ]
 }

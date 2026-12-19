@@ -9,7 +9,7 @@
   "properties": {
     "template": {
       "type": "string",
-      "description": "Path to the SOTA template .pptx. Optional: $PPTX_SOTA_TEMPLATE, else the well-known template at ~/firstmate/data/pptx-templates/sota-v3/sota-template.pptx."
+      "description": "Path to the SOTA template .pptx (14 pattern hosts). Optional: $PPTX_SOTA_TEMPLATE, else the skill-bundled copy (template/sota-template.pptx), else the canonical package at ~/firstmate/data/pptx-templates/sota-v3/sota-template.pptx."
     },
     "output": {
       "type": "string",
@@ -42,7 +42,8 @@
         "pattern": {
           "enum": ["cover", "spine_cards", "phase_columns", "kicker_columns",
                    "kpi_cards", "header_cards", "badge_steps", "navy_columns",
-                   "containers", "summary", "closing"],
+                   "containers", "summary", "closing", "styled_table",
+                   "takeaway", "chevron_badges"],
           "description": "Which SOTA motif pattern this slide composes (and which template host slide it uses)."
         },
         "title": {
@@ -64,7 +65,7 @@
         },
         "chevrons": {
           "type": "array",
-          "description": "Native chevron strip labels (phase_columns: 4 on the band; kpi_cards: 4 chunky; header_cards: 7 flow steps)."
+          "description": "Native chevron strip labels (phase_columns: 4 on the band; kpi_cards: 4 chunky; header_cards: 7 flow steps; chevron_badges: 5 ladder steps under numbered badges)."
         },
         "chevron_colors": { "type": "array", "description": "Optional chevron hex colors; defaults to the sequence ladder." },
         "invert_last": { "type": "boolean", "default": true, "description": "phase_columns: render the last column as solid navy with light text." },
@@ -82,7 +83,7 @@
         "intro": { "type": "string", "description": "summary: muted intro line under the title." },
         "rows": {
           "type": "array",
-          "description": "summary: [{num, title, body}] x3 — numbered badge rows on the navy gradient."
+          "description": "summary: [{num, title, body}] x3 — numbered badge rows on the navy gradient. takeaway: [{lead, body}] — bold-lead key-point lines above the band."
         },
         "next": { "$ref": "#/$defs/band", "description": "summary: next-step line under the red rule." },
         "backdrop": {
@@ -99,6 +100,14 @@
         "blocks": {
           "type": "array",
           "description": "closing: two paragraph lists rendered in outlined stadium rows on the navy background."
+        },
+        "headers": {
+          "type": "array",
+          "description": "styled_table: header row labels (navy header, white semibold)."
+        },
+        "col_widths": {
+          "type": "array",
+          "description": "styled_table: per-column widths in inches; defaults to [2.9, 4.75, 3.9]."
         }
       }
     }

@@ -193,9 +193,22 @@ def add_logo(slide, logo_path):
                              Inches(1.531), Inches(0.394))
 
 
+def _place_ph(ph, left, top, width, height):
+    """Write all four geometry values on a placeholder. Writing only some
+    of them makes python-pptx create an xfrm whose missing fields default
+    to y=0/cy=0, which drops the shape to the slide top - the inherited
+    top/height cannot be trusted when the layout ph itself is degenerate."""
+    ph.left, ph.top = Inches(left), Inches(top)
+    ph.width, ph.height = Inches(width), Inches(height)
+
+
 def set_title(slide, text, color=None):
     t = title_and_subtitle(slide, text, None)
-    t.width = Inches(9.76)      # spec title block width (logo clears top-right)
+    # title anchor 2.20 in: clears the layout watermark (right edge 2.08 in)
+    # and matches the exemplar placement; the title band is 0.20..0.70 (the
+    # subtitle sits at 0.73); right edge held at 11.53 so the top-right logo
+    # keeps its clearance
+    _place_ph(t, 2.20, 0.20, 9.33, 0.50)
     if color:
         for r in t.text_frame.paragraphs[0].runs:
             r.font.color.rgb = RGBColor.from_string(color)
@@ -204,7 +217,8 @@ def set_title(slide, text, color=None):
 
 def subtitle_box(slide, text):
     """Subtitle: the layout's idx-16 placeholder when present, else an
-    identically styled textbox (14 pt brand blue, one line)."""
+    identically styled textbox (14 pt brand blue, one line). Left-aligned
+    with the title block (same anchor x) and on the same 0.73 top."""
     for ph in slide.placeholders:
         if ph.placeholder_format.idx == 16:
             tf = ph.text_frame
@@ -215,8 +229,9 @@ def subtitle_box(slide, text):
             r.font.bold = True
             r.font.color.rgb = RGBColor.from_string(BLUE)
             tf.word_wrap = False
+            _place_ph(ph, 2.20, 0.73, 9.33, 0.35)
             return ph
-    return add_text(slide, 1.77, 0.73, 10.5, 0.35,
+    return add_text(slide, 2.20, 0.73, 9.33, 0.35,
                     [P(text, size=14, bold=True, color=BLUE, leading=1.0)],
                     name="Sous-titre")
 
@@ -622,7 +637,7 @@ def p_summary(slide, s, ctx):
         slide.shapes._spTree.remove(bg._element)
         slide.shapes._spTree.insert(2, bg._element)
     set_title(slide, s.get("title", "À retenir"), color="FFFFFF")
-    add_text(slide, 1.77, 0.78, 10.0, 0.35,
+    add_text(slide, 2.20, 0.78, 9.33, 0.35,
              [P(s.get("intro", "Trois messages et une prochaine étape"),
                 size=14, bold=True, color=MUTED, leading=1.0)],
              name="Sous-titre")
@@ -667,11 +682,11 @@ def p_summary(slide, s, ctx):
 def p_closing(slide, s, ctx):
     clear_slide(slide, keep_idxs=(), keep_names=("Rectangle 3", "Image 12",
                                                  "Image 13", "Picture 2"))
-    add_text(slide, 1.77, 0.22, 6.2, 0.55,
+    add_text(slide, 2.20, 0.22, 5.85, 0.55,
              [P(s.get("heading", "À propos de nous"), size=32, bold=True,
                 color=RED, font=SEMIBOLD, leading=1.0)],
              name="Titre fermeture")
-    add_text(slide, 1.77, 0.90, 6.2, 0.60,
+    add_text(slide, 2.20, 0.90, 5.85, 0.60,
              [P(s.get("subtitle",
                       "Pour coconstruire le dispositif adapté à votre "
                       "besoin et vos enjeux"), size=14, color=MUTED,

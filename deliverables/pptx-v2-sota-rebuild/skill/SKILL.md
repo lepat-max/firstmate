@@ -67,7 +67,9 @@ the exemplar study (report §2) as code defaults:
 - Negative rules: no raster diagrams, no raster icons, no empty-paragraph
   spacers (padding via geometry, spcBef 4-6 pt), leading ≤ 120 %, no shape
   effects (shadow.inherit=False), no form-field leftovers on covers, kickers
-  and chevron labels always white (exemplar-faithful, pale bands included).
+  and chevron labels always white (exemplar-faithful, pale bands included),
+  title anchor clears the layout watermark zone (2.20 in) and the subtitle
+  shares the title's left x.
 
 `import motifs` and compose slide by slide; the proven orchestrator is the
 v3 rebuild (home-side `data/pptx-v2-sota-rebuild/scratch/rebuild_v3.py`,
@@ -81,8 +83,11 @@ delete raster-duplicate slides via `sldIdLst` + `drop_rel`.
 `template/sota-template.pptx` (bundled; canonical copy +
 `template-source-spec.json` at `data/pptx-templates/sota-v3/`) is a clean
 package derived from the v3 deck with the patched layouts baked in: 32 pt
-Chillax Semibold title block at the charte anchor (width 9.76 in), 14 pt
-blue subtitle placeholder, 0.83 in grid furniture, no cover form fields,
+Chillax Semibold title block anchored at 2.20 in - right of the content
+layouts' rotated-'S' watermark freeform (bbox right edge 2.08 in), the
+exemplar placement - with the subtitle placeholder and textbox on the SAME
+2.20 in left anchor (title and subtitle always share their left x), 14 pt
+blue subtitle, 0.83 in grid furniture, no cover form fields,
 single-line confidentiality footer on the content layouts. It carries one
 generic example slide per motif pattern (cover, spine_cards, phase_columns,
 kicker_columns, kpi_cards, header_cards, badge_steps, navy_columns,
@@ -237,10 +242,15 @@ without it stops with a reminder instead of failing mysteriously.
    bleed and content-span drift (warnings - bleed can be template design),
    row/column alignment, equal gaps and baselines (warnings), minimum label
    size 9 pt (hard error - the 7 pt chevron-band failure class), an
-   estimated text-overflow check (warning), and title-block clearance
+   estimated text-overflow check (warning), title-block clearance
    (hard error - the resolved title bbox must not intersect any horizontal
-   band, rule, subtitle line or the logo zone; full-bleed backgrounds
-   exempt; degenerate placeholder geometry resolves through the layout).
+   band, rule, subtitle line or the logo zone, nor any layout furniture -
+   the rotated-'S' watermark freeform is a no-go zone, the exemplar anchor
+   starts the title at 2.20 in; full-bleed backgrounds exempt; degenerate
+   placeholder geometry resolves through the layout), and subtitle
+   left-alignment (hard error - the content-slide subtitle, the motif
+   library's `Sous-titre` textbox or the layout's idx-16 placeholder, must
+   share the title block's left anchor).
    `--strict` also fails on warnings; `--min-pt`, `--tol`, `--span` tune it.
    b. SOTA assertions: `"$PPTX_SKILL_PYTHON" scripts/qa_gate.py <deck.pptx>`
    shape bounds inside the slide (cover-picture horizontal bleed exempt -
