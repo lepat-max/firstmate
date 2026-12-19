@@ -68,9 +68,13 @@ the exemplar study (report §2) as code defaults:
   spacers (padding via geometry, spcBef 4-6 pt), leading ≤ 120 %, no shape
   effects (shadow.inherit=False), no form-field leftovers on covers, kickers
   and chevron labels always white (exemplar-faithful, pale bands included),
-  title anchor clears the layout watermark zone (2.20 in) and the subtitle
-  shares the title's left x (zero glyph insets on both - padding comes
-  from geometry).
+  the title anchor clears the layout watermark zone (2.20 in), the subtitle
+  shares the title's left x (zero glyph insets on both - padding comes from
+  geometry), and step/sequence boundaries stay crisp: adjacent chevrons
+  never share a fill (chevron_strip refuses same-fill neighbours; composers
+  cycle the sequence ladder), and the lint fails same-fill neighbours that
+  touch or interlock horizontally with no gutter (full containment, the
+  square-off overlay pattern, and vertical band-on-body stacking exempt).
 
 `import motifs` and compose slide by slide; the proven orchestrator is the
 v3 rebuild (home-side `data/pptx-v2-sota-rebuild/scratch/rebuild_v3.py`,
@@ -258,7 +262,11 @@ without it stops with a reminder instead of failing mysteriously.
    a title placeholder inheriting the charte's lIns=36000 next to a
    zero-inset textbox shifts its glyphs 0.04 in even when the boxes share
    the same left x; the builder zeroes the insets on the title and
-   subtitle placeholders and on every layout's idx-0/idx-16 phs).
+   subtitle placeholders and on every layout's idx-0/idx-16 phs), and
+   step-boundary crispness (hard error - two sizable shapes with the same
+   solid fill that touch or interlock horizontally with no gutter blur a
+   step/sequence boundary; full containment, the square-off overlay
+   pattern, and vertical band-on-body stacking are exempt).
    `--strict` also fails on warnings; `--min-pt`, `--tol`, `--span` tune it.
    b. SOTA assertions: `"$PPTX_SKILL_PYTHON" scripts/qa_gate.py <deck.pptx>`
    shape bounds inside the slide (cover-picture horizontal bleed exempt -

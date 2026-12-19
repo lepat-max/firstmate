@@ -235,6 +235,12 @@ def chevron_strip(slide, x, y, w, labels, colors, h=0.5, size=12.5,
     the accent ladder. Returns list of shapes."""
     n = len(labels)
     adj = min(0.35, 0.18 / h)   # notch capped at 0.18" (lint chevron interlock)
+    for i in range(1, n):
+        if colors[i] == colors[i - 1]:
+            raise ValueError(
+                f"chevron_strip: adjacent chevrons {i - 1}/{i} share the "
+                f"same fill - step boundaries must stay crisp (cycle the "
+                f"sequence ladder so neighbours differ)")
     notch = h * adj
     cw = (w + (n - 1) * notch) / n
     shapes = []

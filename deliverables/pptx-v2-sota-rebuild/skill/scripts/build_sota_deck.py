@@ -487,10 +487,12 @@ def p_header_cards(slide, s, ctx):
     lead_in(slide, MARGIN_L, 4.85, CONTENT_W,
             s.get("lead", "Le flux de bout en bout, de l'idéation à "
                           "l'exploitation :"))
-    chevron_strip(slide, MARGIN_L, 5.28, CONTENT_W,
-                  s.get("chevrons") or ["Idée", "Spécifs", "Dév", "Tests",
-                                        "PR & CI", "Mise en prod", "Run"],
-                  [NAVY, NAVY, BLUE, BLUE, BLUE, RED, PURPLE], h=0.5,
+    labels = s.get("chevrons") or ["Idée", "Spécifs", "Dév", "Tests",
+                                   "PR & CI", "Mise en prod", "Run"]
+    # crisp step boundaries: cycle the sequence ladder so adjacent chevrons
+    # never share a fill (exemplar-faithful; chevron_strip refuses repeats)
+    chevron_strip(slide, MARGIN_L, 5.28, CONTENT_W, labels,
+                  [LADDER4[i % 4] for i in range(len(labels))], h=0.5,
                   size=12)
     close = s.get("close") or {}
     add_text(slide, MARGIN_L, 6.05, CONTENT_W, 0.8,

@@ -282,6 +282,44 @@ def lint_slide(idx, slide, o, findings):
                                  f"({fmt(tgl)}) - the subtitle shares the "
                                  f"title's left anchor"))
 
+    # step-boundary crispness: two sizable shapes that interlock or touch
+    # horizontally with the SAME solid fill blur the step/sequence boundary
+    # (a chevron run cycling one colour, flush same-fill step cards).
+    # Exempt: full containment (the square-off/overlay pattern), vertical
+    # stacking (band-on-body, banded table rows - those overlap across the
+    # full width, outside the horizontal interlock window), and non-solid
+    # fills. Chevron interlock overlap is <= the 0.18 in notch cap.
+    def solid_fill(sh):
+        try:
+            sf = sh._element.spPr.find(qn("a:solidFill"))
+        except AttributeError:
+            return None
+        if sf is None:
+            return None
+        srgb = sf.find(qn("a:srgbClr"))
+        return srgb.get("val").upper() if srgb is not None else None
+
+    sized = [u for u in units if u.ok and u.w >= 0.4 and u.h >= 0.2]
+    for ia in range(len(sized)):
+        for ib in range(ia + 1, len(sized)):
+            ua, ub = sized[ia], sized[ib]
+            fa, fb = solid_fill(ua.shape), solid_fill(ub.shape)
+            if not fa or fa != fb:
+                continue
+            if ua.contains(ub, 0.02) or ub.contains(ua, 0.02):
+                continue  # square-off/overlay pattern
+            v_ov = min(ua.b, ub.b) - max(ua.t, ub.t)
+            if v_ov <= 0.5 * min(ua.h, ub.h):
+                continue  # not step-neighbours (stacked rows/bands)
+            h_ov = min(ua.r, ub.r) - max(ua.l, ub.l)
+            gap = max(ua.l, ub.l) - min(ua.r, ub.r)
+            if (h_ov > -0.005 and h_ov <= 0.26) or 0 < gap <= 0.06:
+                findings.append((idx, "ERROR",
+                                 f"same-fill neighbours {ua.name!r} x "
+                                 f"{ub.name!r} (fill #{fa}) touch or "
+                                 f"interlock with no crisp boundary - cycle "
+                                 f"the sequence ladder or add a gutter"))
+
     # A1 off-canvas + content span (bleed is a design choice the template may
     # make on purpose - render review judges it; overlap stays the hard error)
     for u in units:
