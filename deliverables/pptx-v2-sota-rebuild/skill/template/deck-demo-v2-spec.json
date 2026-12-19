@@ -1,0 +1,256 @@
+{
+  "output": "demo/deck-demo-v2.pptx",
+  "slides": [
+    {
+      "pattern": "cover",
+      "title": ["Déployer l'IA", "dans la DSI"],
+      "subtitle": "Comment livrer plus vite sans perdre la main",
+      "meta": "DSI · Directions métiers · COMEX",
+      "date": "Février 2027"
+    },
+    {
+      "pattern": "spine_cards",
+      "title": "Ce que nous proposons",
+      "subtitle": "Quatre messages pour un déploiement maîtrisé",
+      "cards": [
+        {"num": "01", "title": "Une trajectoire progressive",
+         "body": "De l'analyse de l'existant à la cible complète, intégrée à la plateforme — en quatre phases mesurées."},
+        {"num": "02", "title": "Un déploiement piloté",
+         "body": "État des lieux initial, mise à disposition et formation des équipes, référent IA, amélioration continue."},
+        {"num": "03", "title": "Des preuves, pas des promesses",
+         "body": "Le gain vient de la méthode : contrats, agents spécialisés, revues, mesures à chaque étape."},
+        {"num": "04", "title": "Un changement accompagné",
+         "body": "Conduite du changement, évolution de l'organisation et conduite des projets soutiennent l'ensemble."}
+      ],
+      "lead": "Chaque phase apporte des gains mesurés avant d'étendre le périmètre."
+    },
+    {
+      "pattern": "phase_columns",
+      "title": "La trajectoire en quatre phases",
+      "subtitle": "Chaque phase est bornée, mesurée et validée avant la suivante",
+      "columns": [
+        {"kicker": "PHASE 1", "title": "État des lieux",
+         "bullets": ["Cartographie des usages et des données",
+                     "Cas d'usage priorisés : rapport gains/risque",
+                     "Cadrage sécurité et conformité"]},
+        {"kicker": "PHASE 2", "title": "Mise à disposition",
+         "bullets": ["Starter kit déployé sur les postes",
+                     "Formation initiale des équipes",
+                     "Référent IA désigné et outillé"]},
+        {"kicker": "PHASE 3", "title": "Premiers cas d'usage",
+         "bullets": ["Agents spécialisés en production",
+                     "Mesures de gain par cas d'usage",
+                     "Revues systématiques de qualité"]},
+        {"kicker": "PHASE 4", "title": "Extension",
+         "bullets": ["Périmètre élargi au fil des preuves",
+                     "Intégration à la plateforme interne",
+                     "Bilan par phase, arbitrages consignés"]}
+      ],
+      "lead": "Un premier pas mesuré suffit pour démarrer.",
+      "chevrons": ["Analyse", "Cadrage", "Déploiement", "Extension"],
+      "invert_last": true
+    },
+    {
+      "pattern": "kicker_columns",
+      "title": "Le déploiement en quatre temps",
+      "subtitle": "Une intervention initiale, puis l'autonomie des équipes",
+      "columns": [
+        {"kicker": "01 · CADRER",
+         "bullets": ["État des lieux et cas d'usage prioritaires",
+                     "Cadrage sécurité et conformité",
+                     "Premiers gains mesurés"]},
+        {"kicker": "02 · METTRE À DISPOSITION",
+         "bullets": ["Starter kit déployé sur les postes",
+                     "Parcours de formation initiale",
+                     "Accès aux outils et aux environnements"]},
+        {"kicker": "03 · ACCOMPAGNER",
+         "bullets": ["Un référent identifié et outillé",
+                     "Accompagne les équipes au quotidien",
+                     "Diffuse les bonnes pratiques"]},
+        {"kicker": "04 · AMÉLIORER",
+         "bullets": ["Retours d'usage collectés et analysés",
+                     "Nouveaux cas d'usage au fil des phases",
+                     "Règles et outils ajustés en continu"]}
+      ],
+      "band": {
+        "lead": "Le fil conducteur : ",
+        "body": "mesurer à chaque étape, capitaliser les retours, et faire monter les équipes en autonomie."
+      }
+    },
+    {
+      "pattern": "kpi_cards",
+      "title": "Retour d'expérience : 2 jours",
+      "subtitle": "Un POC mené en 2 jours : le gain vient de la méthode",
+      "kpis": [
+        {"value": "−50 %", "caption": "de temps sur le cycle traité — mesure à confirmer à l'échelle"},
+        {"value": "96 000", "caption": "lignes de code produites, relues et intégrées — dont 17 000 lignes de tests"},
+        {"value": "1 055", "caption": "tests verts exécutés à chaque étape du flux — la qualité est vérifiée par la plateforme"},
+        {"value": "112", "caption": "décisions tracées et justifiées — auditabilité native"}
+      ],
+      "lead": "Pourquoi ça marche — la méthode compte autant que l'outil :",
+      "chevrons": [
+        "Contrat d'interface validé avant chaque tranche",
+        "Développement back et front en parallèle",
+        "Build, tests, relecture par un agent indépendant",
+        "Durées, prompts, décisions consignés à chaque étape"
+      ],
+      "band": {
+        "lead": "1 développeur superviseur + 1 agent orchestrateur + 6 agents spécialisés ",
+        "body": "(concepteur, dev-back, dev-front, testeur, vérificateur, relecteur). Chaque panne réelle est convertie en règle ; les mesures consolidées alimentent la phase suivante."
+      }
+    },
+    {
+      "pattern": "header_cards",
+      "title": "La vision cible",
+      "subtitle": "L'agent exécute ; l'humain décide de ce qui part en production",
+      "cards": [
+        {"title": "L'agent, cheville ouvrière",
+         "body": "Un agent reçoit un brief, crée une branche, code, teste, ouvre une Pull Request et rend compte. La forge devient le socle de production et la mémoire de tout ce qui est livré."},
+        {"title": "L'humain, maître des décisions",
+         "body": "Priorisation, approbation des fusions, mises en production, arbitrage des incidents : les agents exécutent, les humains décident."},
+        {"title": "Un flux gouverné par construction",
+         "body": "Des seuils de qualité exprimés en code s'appliquent à chaque PR ; chaque action d'agent est tracée et attribuée dans la forge."},
+        {"title": "Un socle zéro confiance",
+         "body": "Chaque agent s'exécute en bac à sable, sans accès direct au réseau ; l'IA pilotée ne dégrade pas la qualité, elle la renforce et la systématise."}
+      ],
+      "lead": "Le flux de bout en bout, de l'idéation à l'exploitation :",
+      "chevrons": ["Idée", "Spécifs", "Dév", "Tests", "PR & CI", "Mise en prod", "Run"],
+      "close": {
+        "lead": "Décisions humaines aux points clés",
+        "body": " — brief, fusion, mise en production, incidents — exécution par les agents partout ailleurs. La qualité est vérifiée par la plateforme, pas seulement par les personnes."
+      }
+    },
+    {
+      "pattern": "badge_steps",
+      "title": "L'architecture de déploiement",
+      "subtitle": "De l'intention jusqu'à l'activation en production",
+      "lead": "Un seul fil, sans rupture : les mêmes principes de l'intention à l'activation.",
+      "steps": [
+        {"num": "01", "label": "Intention",
+         "subs": ["Brief écrit : source unique de vérité",
+                  "Contrats d'interface validés avant le code",
+                  "Spécifications et tests dérivés du même contrat"]},
+        {"num": "02", "label": "Construction",
+         "subs": ["PR, CI renforcée, revues systématiques",
+                  "Seuils de qualité en code",
+                  "Chaque action tracée et attribuée"]},
+        {"num": "03", "label": "Déploiement",
+         "subs": ["Déployer n'est pas activer",
+                  "Le feature switch découple la mise en production de l'exposition"]},
+        {"num": "04", "label": "Activation",
+         "subs": ["Activation progressive, par population",
+                  "Rollback instantané, sans redéploiement",
+                  "Qualité vérifiée par la plateforme"]}
+      ],
+      "band": {
+        "lead": "Une chaîne gouvernée de bout en bout : ",
+        "body": "les mêmes garde-fous de l'intention à l'activation des fonctionnalités en production."
+      }
+    },
+    {
+      "pattern": "navy_columns",
+      "title": "Un changement accompagné",
+      "subtitle": "Conduite du changement, organisation et conduite des projets évoluent ensemble",
+      "columns": [
+        {"kicker": "CONDUITE DU CHANGEMENT",
+         "bullets": ["Communication régulière : vision, étapes, résultats mesurés",
+                     "Équipes impliquées dès l'état des lieux",
+                     "Appropriation progressive : formation, binômage"]},
+        {"kicker": "ÉVOLUTION DE L'ORGANISATION",
+         "bullets": ["Nouveaux rôles : référent IA, pilote de flotte",
+                     "Équipes réduites et agiles",
+                     "Montée en compétences continue"]},
+        {"kicker": "CONDUITE DES PROJETS",
+         "bullets": ["Le brief écrit devient le livrable clé",
+                     "File de tâches priorisée : unique source de vérité",
+                     "Pilotage par l'intention : objectifs et garde-fous"]}
+      ],
+      "band": {
+        "lead": "Dans la boucle à haute agilité, l'abandon — décidé, assumé et consigné — vaut autant que le succès : ",
+        "body": "expérimenter devient peu coûteux, et la performance se mesure à la vitesse d'élimination des mauvaises pistes."
+      }
+    },
+    {
+      "pattern": "containers",
+      "title": "Nous vous accompagnons",
+      "subtitle": "Une équipe dédiée, du cadrage à votre autonomie",
+      "containers": [
+        {"heading": "Cadrer & démarrer", "icon": "compass",
+         "cards": ["État des lieux et sélection des cas d'usage à fort rapport gains/risque",
+                   "Starter kit et cadrage sécurité"]},
+        {"heading": "Former & faire monter", "icon": "graduation-cap",
+         "cards": ["Formation, binômage et référent IA",
+                   "Vos équipes s'approprient les outils et les bonnes pratiques"]},
+        {"heading": "Industrialiser & transmettre", "icon": "rocket",
+         "cards": ["Intégration à votre CI/CD, gouvernance",
+                   "Mesures, retours d'expérience et transfert complet : vous pilotez"]}
+      ],
+      "pill": "Objectif : votre autonomie — des gains mesurés à chaque phase, des équipes qui avancent seules."
+    },
+    {
+      "pattern": "summary",
+      "title": "À retenir",
+      "intro": "Trois messages et une prochaine étape",
+      "rows": [
+        {"num": "1", "title": "Une trajectoire progressive",
+         "body": "Chaque phase apporte des gains mesurés avant d'étendre le périmètre, jusqu'à la cible intégrée au CI/CD."},
+        {"num": "2", "title": "La méthode fait le gain",
+         "body": "Contrats d'interface, agents spécialisés, revues systématiques, mesures continues — démontré par le POC."},
+        {"num": "3", "title": "L'humain garde la main",
+         "body": "Décisions structurantes, référent IA, conduite du changement : l'IA étend l'ingénierie, elle ne la remplace pas."}
+      ],
+      "next": {
+        "lead": "Prochaine étape : ",
+        "body": "lancer l'état des lieux, retenir les premiers cas d'usage à fort rapport gains/risque et identifier le référent IA — un premier pas mesuré suffit pour démarrer."
+      },
+      "backdrop": "template:assets/backdrop-navy.jpg"
+    },
+    {
+      "pattern": "closing",
+      "heading": "À propos de nous",
+      "subtitle": "Pour coconstruire le dispositif adapté à votre besoin et vos enjeux"
+    },
+    {
+      "pattern": "styled_table",
+      "title": "Phases, livrables et preuves",
+      "subtitle": "Chaque phase livre un résultat vérifiable",
+      "headers": ["Phase", "Livrable", "Preuve de gain"],
+      "rows": [
+        ["État des lieux", "Cartographie et cas d'usage priorisés", "Rapport validé par la DSI"],
+        ["Mise à disposition", "Plateforme et accès des équipes", "Utilisateurs formés, permissions en place"],
+        ["Premiers cas d'usage", "Agents spécialisés en production", "Mesures de gain par cas d'usage"],
+        ["Gouvernance", "Référent IA et règle d'usage", "Revues de trajectoire documentées"],
+        ["Extension", "Périmètre élargi au fil des preuves", "Bilan par phase, arbitrages consignés"]
+      ],
+      "lead": "Un livrable et une preuve par phase : la trajectoire se pilote sur des faits."
+    },
+    {
+      "pattern": "takeaway",
+      "title": "Ce qu'il faut retenir",
+      "subtitle": "Trois points clés et un message unique",
+      "rows": [
+        {"lead": "Une trajectoire progressive —",
+         "body": " chaque phase apporte un gain mesuré avant d'étendre le périmètre."},
+        {"lead": "La méthode fait le gain —",
+         "body": " contrats d'interface, agents spécialisés, revues systématiques et mesures continues."},
+        {"lead": "L'humain garde la main —",
+         "body": " l'IA étend l'ingénierie, elle ne la remplace pas."}
+      ],
+      "band": {
+        "lead": "À retenir : ",
+        "body": "le déploiement réussit par la méthode, pas par un grand soir — des étapes courtes, mesurées et accompagnées."
+      }
+    },
+    {
+      "pattern": "chevron_badges",
+      "title": "Une trajectoire en cinq étapes",
+      "subtitle": "Chaque étape est numérotée, bornée et mesurée",
+      "chevrons": ["Analyse", "Cadrage", "Déploiement", "Industrialisation", "Amélioration"],
+      "lead": "Des étapes courtes, chacune close par un livrable et une mesure.",
+      "close": {
+        "lead": "Le rythme compte autant que l'outil :",
+        "body": " chaque étape produit un livrable vérifiable et une mesure de gain ; l'étape suivante ne démarre que sur preuve, ce qui garde la trajectoire maîtrisée et réversible."
+      }
+    }
+  ]
+}

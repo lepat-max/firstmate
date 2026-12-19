@@ -86,7 +86,8 @@ blue subtitle placeholder, 0.83 in grid furniture, no cover form fields,
 single-line confidentiality footer on the content layouts. It carries one
 generic example slide per motif pattern (cover, spine_cards, phase_columns,
 kicker_columns, kpi_cards, header_cards, badge_steps, navy_columns,
-containers, summary, closing) - so any new deck starts compliant by
+containers, summary, closing, styled_table, takeaway, chevron_badges) - so
+any new deck starts compliant by
 construction instead of re-deriving the layout patches.
 
 **Spec-driven build path (preferred for new free-composition decks):
@@ -97,7 +98,7 @@ spec → motif library → QA gate → validate.**
 "$PPTX_SKILL_PYTHON" scripts/lint_geometry.py out/deck.pptx      # QA gate, then qa_gate.py, then validate.py
 ```
 
-- A spec slide is `{"pattern": "<one of the 11>", ...content...}` - the
+- A spec slide is `{"pattern": "<one of the 14>", ...content...}` - the
   builder composes it from scratch with the motif library over the matching
   host slide and drops the unused example slides. Every content param is
   optional: omitted params compose the generic placeholder content.
@@ -111,7 +112,12 @@ spec → motif library → QA gate → validate.**
   chevrons), `header_cards`, `badge_steps` (steps num/label/subs),
   `navy_columns`, `containers` (containers heading/icon/cards + pill),
   `summary` (rows num/title/body + next lead/body; template:assets navy
-  backdrop default), `closing` (heading, subtitle, blocks).
+  backdrop default), `closing` (heading, subtitle, blocks),
+  `styled_table` (headers, rows of cell strings, col_widths, lead - navy
+  header + banded rows, no grid), `takeaway` (rows lead/body +
+  band lead/body - the full-width takeaway-band showcase; the pill variant
+  is the `containers` pattern's `pill` param), `chevron_badges` (chevrons
+  labels + lead + close - numbered badges over the 5-chevron ladder strip).
 - Template resolution: spec `"template"` → `$PPTX_SOTA_TEMPLATE` → the
   bundled copy → the canonical home-side package. `icons_dir` defaults to
   `template:assets/icons` (`template:<path>` resolves inside the template's
@@ -372,7 +378,10 @@ provenance: the full 11-slide v3 rebuild (`data/pptx-v2-sota-rebuild/`) was
 composed exclusively through `scripts/motifs.py`.
 SOTA-template smoke (2026-12-19): the template assembled from the v3 base
 over all 11 patterns (dark-logo fix verified in renders, QA gate + renders
-clean); the 3-slide starter-spec demo built from the template through the
+clean), then extended to 14 pattern hosts (styled_table via the
+`motifs.styled_table` banded-table builder, takeaway band showcase,
+chevron strip with numbered badges; lint 0 errors, qa_gate PASS, renders
+verified); the 3-slide starter-spec demo built from the template through the
 full gate (lint 0 errors / 2 by-design warnings, qa_gate PASS, validate
 VALID, renders visually verified); bundled-default resolution proven from a
 neutral cwd with no env overrides - `build_sota_deck.py` composed the starter

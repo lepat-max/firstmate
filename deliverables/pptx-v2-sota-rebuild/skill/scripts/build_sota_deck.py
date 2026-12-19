@@ -40,7 +40,13 @@ Spec (full schema: sota-deck-spec.schema.json next to the template):
      "rows": [{"num", "title", "body"}], "next": {"lead", "body"},
      "backdrop": "<jpg or 'template:assets/backdrop-navy.jpg'>"},
     {"pattern": "closing", "heading": ..., "subtitle": ...,
-     "blocks": [[paragraph strings], [paragraph strings]]}
+     "blocks": [[paragraph strings], [paragraph strings]]},
+    {"pattern": "styled_table", "headers": [...], "rows": [[...], ...],
+     "col_widths": [...], "lead": ...},
+    {"pattern": "takeaway", "rows": [{"lead", "body"}, ...],
+     "band": {"lead", "body"}},
+    {"pattern": "chevron_badges", "chevrons": [...], "lead": ...,
+     "close": {"lead", "body"}}
   ]
 }
 
@@ -75,7 +81,7 @@ from motifs import (SLIDE_W, MARGIN_L, CONTENT_R, CONTENT_W, GUTTER_COMEX,
                     chevron_strip, chevron_band, kpi_card, takeaway_band,
                     takeaway_pill, numbered_badge, badge_row,
                     container_with_inner_cards, stadium_row, icon_chip,
-                    lead_in, title_and_subtitle)
+                    lead_in, title_and_subtitle, styled_table)
 
 DEFAULT_TEMPLATE = os.path.expanduser(
     "~/firstmate/data/pptx-templates/sota-v3/sota-template.pptx")
@@ -89,7 +95,8 @@ BUNDLED_TEMPLATE = os.path.join(
 PATTERN_HOSTS = {
     "cover": 0, "spine_cards": 1, "phase_columns": 2, "kicker_columns": 3,
     "kpi_cards": 4, "header_cards": 5, "badge_steps": 6, "navy_columns": 7,
-    "containers": 8, "summary": 9, "closing": 10,
+    "containers": 8, "summary": 9, "closing": 10, "styled_table": 11,
+    "takeaway": 12, "chevron_badges": 13,
 }
 LADDER4 = [NAVY, BLUE, RED, PURPLE]
 
@@ -696,12 +703,112 @@ def p_closing(slide, s, ctx):
             sh.height = Inches(0.95)
 
 
+def p_styled_table(slide, s, ctx):
+    clear_slide(slide)
+    set_title(slide, s.get("title", "Phases, livrables et preuves"))
+    subtitle_box(slide, s.get("subtitle",
+                              "Chaque phase livre un résultat vérifiable"))
+    headers = s.get("headers") or ["Phase", "Livrable", "Preuve de gain"]
+    rows = s.get("rows") or [
+        ["État des lieux", "Cartographie et cas d'usage priorisés",
+         "Rapport validé par la DSI"],
+        ["Mise à disposition", "Plateforme et accès des équipes",
+         "Utilisateurs formés, permissions en place"],
+        ["Premiers cas d'usage", "Agents spécialisés en production",
+         "Mesures de gain par cas d'usage"],
+        ["Gouvernance", "Référent IA et règle d'usage",
+         "Revues de trajectoire documentées"],
+        ["Extension", "Périmètre élargi au fil des preuves",
+         "Bilan par phase, arbitrages consignés"],
+    ]
+    col_w = s.get("col_widths") or [2.9, 4.75, 3.9]
+    styled_table(slide, MARGIN_L, 1.95, CONTENT_W, headers, rows, col_w=col_w)
+    lead_in(slide, MARGIN_L, 6.55, CONTENT_W,
+            s.get("lead", "Un livrable et une preuve par phase : la "
+                          "trajectoire se pilote sur des faits."))
+    add_logo(slide, ctx["logo"])
+
+
+def p_takeaway(slide, s, ctx):
+    clear_slide(slide)
+    set_title(slide, s.get("title", "Ce qu'il faut retenir"))
+    subtitle_box(slide, s.get("subtitle",
+                              "Trois points clés et un message unique"))
+    rows = s.get("rows") or [
+        {"lead": "Une trajectoire progressive —",
+         "body": " chaque phase apporte un gain mesuré avant d'étendre le "
+                 "périmètre."},
+        {"lead": "La méthode fait le gain —",
+         "body": " contrats d'interface, agents spécialisés, revues "
+                 "systématiques et mesures continues."},
+        {"lead": "L'humain garde la main —",
+         "body": " l'IA étend l'ingénierie, elle ne la remplace pas."},
+    ]
+    y = 2.10
+    for i, r in enumerate(rows):
+        add_text(slide, MARGIN_L, y, CONTENT_W, 0.60,
+                 [PR([(r.get("lead", "Point clé —"),
+                       {"size": 13.5, "bold": True, "color": NAVY,
+                        "font": SEMIBOLD}),
+                      (r.get("body", " développement du point clé."),
+                       {"size": 13.5, "color": INK, "font": BODY})],
+                     leading=1.15)], name=f"Point clé {i + 1}")
+        y += 0.80
+    band = s.get("band") or {}
+    takeaway_band(slide, MARGIN_L, 5.35, CONTENT_W,
+                  band.get("lead", "À retenir : "),
+                  band.get("body", "le déploiement réussit par la méthode, "
+                                   "pas par un grand soir — des étapes "
+                                   "courtes, mesurées et accompagnées."),
+                  h=1.0)
+    add_logo(slide, ctx["logo"])
+
+
+def p_chevron_badges(slide, s, ctx):
+    clear_slide(slide)
+    set_title(slide, s.get("title", "Une trajectoire en cinq étapes"))
+    subtitle_box(slide, s.get("subtitle",
+                              "Chaque étape est numérotée, bornée et "
+                              "mesurée"))
+    labels = s.get("chevrons") or ["Analyse", "Cadrage", "Déploiement",
+                                   "Industrialisation", "Amélioration"]
+    n = len(labels)
+    colors = [LADDER[i % len(LADDER)] for i in range(n)]
+    strip_y, h = 2.85, 0.6
+    notch = h * min(0.35, 0.18 / h)
+    cw = (CONTENT_W + (n - 1) * notch) / n
+    for i in range(n):
+        numbered_badge(slide, MARGIN_L + i * (cw - notch) + cw / 2,
+                       strip_y - 0.42, str(i + 1), d=0.4, fill=colors[i],
+                       size=14)
+    chevron_strip(slide, MARGIN_L, strip_y, CONTENT_W, labels, colors, h=h,
+                  size=12.5)
+    lead_in(slide, MARGIN_L, 3.95, CONTENT_W,
+            s.get("lead", "Des étapes courtes, chacune close par un "
+                          "livrable et une mesure."))
+    close = s.get("close") or {}
+    add_text(slide, MARGIN_L, 4.40, CONTENT_W, 0.9,
+             [PR([(close.get("lead", "Le rythme compte autant que l'outil :"),
+                   {"size": 13, "bold": True, "color": NAVY,
+                    "font": SEMIBOLD}),
+                  (close.get("body", " chaque étape produit un livrable "
+                                     "vérifiable et une mesure de gain ; "
+                                     "l'étape suivante ne démarre que sur "
+                                     "preuve, ce qui garde la trajectoire "
+                                     "maîtrisée et réversible."),
+                   {"size": 13, "color": INK, "font": BODY})],
+                 leading=1.18)], name="Phrase de clôture")
+    add_logo(slide, ctx["logo"])
+
+
 COMPOSERS = {
     "cover": p_cover, "spine_cards": p_spine_cards,
     "phase_columns": p_phase_columns, "kicker_columns": p_kicker_columns,
     "kpi_cards": p_kpi_cards, "header_cards": p_header_cards,
     "badge_steps": p_badge_steps, "navy_columns": p_navy_columns,
     "containers": p_containers, "summary": p_summary, "closing": p_closing,
+    "styled_table": p_styled_table, "takeaway": p_takeaway,
+    "chevron_badges": p_chevron_badges,
 }
 
 

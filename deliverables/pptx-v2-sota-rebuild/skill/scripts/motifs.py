@@ -378,6 +378,67 @@ def stadium_row(slide, x, y, w, h, text_paras, line=PALE):
              anchor=MSO_ANCHOR.MIDDLE, name="Texte stadium")
 
 
+# ------------------------------------------------------------ table
+_NO_STYLE_NO_GRID = "{2D5ABB26-0587-4C30-8999-92F81FD0307C}"
+
+
+def _styled_cell(cell, text, size, bold, color, fill, font):
+    cell.fill.solid()
+    cell.fill.fore_color.rgb = _rgb(fill)
+    cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+    cell.margin_left = cell.margin_right = Inches(0.12)
+    cell.margin_top = cell.margin_bottom = Inches(0.04)
+    tf = cell.text_frame
+    tf.word_wrap = True
+    pa = tf.paragraphs[0]
+    pa.line_spacing = 1.0
+    r = pa.add_run()
+    r.text = text
+    r.font.size = Pt(size)
+    r.font.bold = bold
+    r.font.name = font
+    r.font.color.rgb = _rgb(color)
+
+
+def styled_table(slide, x, y, w, headers, rows, col_w=None, header_h=0.44,
+                 row_h=0.52, size=12, name="Tableau"):
+    """Charte-styled native table: navy header row (white semibold), white /
+    band-tinted alternating rows, first column bold — banded like the
+    exemplar tables, not gridded. col_w = optional per-column widths in
+    inches (default: equal). Returns the graphic frame."""
+    n_rows, n_cols = len(rows) + 1, len(headers)
+    gf = slide.shapes.add_table(n_rows, n_cols, inches(x), inches(y),
+                                inches(w),
+                                inches(header_h + row_h * len(rows)))
+    gf.name = name
+    tbl = gf.table
+    tbl.first_row = False
+    tbl.horz_banding = False
+    # theme "no style, no grid": structure comes from the fills only
+    sid = tbl._tbl.tblPr.find(qn("a:tableStyleId"))
+    if sid is None:
+        sid = tbl._tbl.tblPr.makeelement(qn("a:tableStyleId"), {})
+        tbl._tbl.tblPr.append(sid)
+    sid.text = _NO_STYLE_NO_GRID
+    if col_w:
+        for i, cw in enumerate(col_w):
+            tbl.columns[i].width = inches(cw)
+    else:
+        for i in range(n_cols):
+            tbl.columns[i].width = inches(w / n_cols)
+    tbl.rows[0].height = inches(header_h)
+    for r in range(1, n_rows):
+        tbl.rows[r].height = inches(row_h)
+    for j, text in enumerate(headers):
+        _styled_cell(tbl.cell(0, j), text, size, True, "FFFFFF", NAVY,
+                     SEMIBOLD)
+    for i, row in enumerate(rows):
+        for j, text in enumerate(row):
+            _styled_cell(tbl.cell(i + 1, j), text, size, j == 0, INK,
+                         "FFFFFF" if i % 2 == 0 else BAND, BODY)
+    return gf
+
+
 def icon_chip(slide, cx, cy, svg_path, png_path, d=0.6, icon=0.32,
               fill="FFFFFF"):
     """0.6 in white circle chip with a 0.32 in SVG line pictogram (Lucide),
