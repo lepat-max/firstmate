@@ -172,8 +172,11 @@ without it stops with a reminder instead of failing mysteriously.
    shape overlaps (hard error; sub-0.08" "kissing" slivers warn), off-canvas
    bleed and content-span drift (warnings - bleed can be template design),
    row/column alignment, equal gaps and baselines (warnings), minimum label
-   size 9 pt (hard error - the 7 pt chevron-band failure class), and an
-   estimated text-overflow check (warning).
+   size 9 pt (hard error - the 7 pt chevron-band failure class), an
+   estimated text-overflow check (warning), and title-block clearance
+   (hard error - the resolved title bbox must not intersect any horizontal
+   band, rule, subtitle line or the logo zone; full-bleed backgrounds
+   exempt; degenerate placeholder geometry resolves through the layout).
    `--strict` also fails on warnings; `--min-pt`, `--tol`, `--span` tune it.
    b. SOTA assertions: `"$PPTX_SKILL_PYTHON" scripts/qa_gate.py <deck.pptx>`
    shape bounds inside the slide (cover-picture horizontal bleed exempt -
