@@ -1,0 +1,31 @@
+Projet relu : 114 issues, 114 ouvertes.
+label créé : area::e11-mcp #664fff
+Annexes mises à jour : 73 US.
+épic créée : E11 → #115
+feature créée : F11.1 → #116
+feature créée : F11.2 → #117
+feature créée : F11.3 → #118
+US créée : 11.1.1 → #119
+US créée : 11.1.2 → #120
+US créée : 11.2.1 → #121
+US créée : 11.2.2 → #122
+US créée : 11.2.3 → #123
+US créée : 11.2.4 → #124
+US créée : 11.2.5 → #125
+US créée : 11.3.1 → #126
+US créée : 11.3.2 → #127
+Descriptions parents E11 mises à jour.
+lien créé : E11 bloquée par E1 (#115 → #1)
+lien créé : US 11.1.1 bloquée par E1 (#119 → #1)
+lien créé : US 11.1.2 bloquée par E1 (#120 → #1)
+lien créé : US 11.2.1 bloquée par E2 (#121 → #2)
+lien créé : US 11.2.2 bloquée par E3 (#122 → #3)
+lien créé : US 11.2.3 bloquée par E4 (#123 → #4)
+lien créé : US 11.2.4 bloquée par E5 (#124 → #5)
+lien créé : US 11.2.5 bloquée par E6 (#125 → #6)
+lien créé : US 11.2.5 bloquée par E7 (#125 → #7)
+lien créé : US 11.3.1 bloquée par E1 (#126 → #1)
+lien créé : US 11.3.1 bloquée par US 11.1.1 (#126 → #119)
+lien créé : US 11.3.2 bloquée par US 11.1.1 (#127 → #119)
+Vérification écrite : 127 issues, liens relus → /Users/p.corteel/firstmate/data/ksm-plan-refinement/verify_refine.json
+COMPTEURS : {"labels": 1, "annexes_updated": 73, "created": 13, "links": 12}
