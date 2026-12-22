@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sota-deck-spec.schema.json",
+  "title": "SOTA deck-spec — declarative Neosoft-charte deck via the motif library",
+  "description": "Consumed by scripts/build_sota_deck.py. Build path: spec -> motif library -> QA gate (lint_geometry + qa_gate) -> validate. Every slide param is optional; omitted params compose generic placeholder content, so {\"pattern\": \"spine_cards\"} alone yields a compliant example slide. One host slide per pattern (the SOTA template carries one example each); template slides whose pattern is absent are dropped. The \"compose\" slide kind places motif-library primitives block by block over the lowest free content host; blocks pass the same QA gates as named patterns.",
+  "type": "object",
+  "required": [
+    "output",
+    "slides"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "template": {
+      "type": "string",
+      "description": "Path to the SOTA template .pptx (14 pattern hosts). Optional: $PPTX_SOTA_TEMPLATE, else the skill-bundled copy (template/sota-template.pptx), else the canonical package at ~/firstmate/data/pptx-templates/sota-v3/sota-template.pptx."
+    },
+    "output": {
+      "type": "string",
+      "description": "Output deck path (.pptx). Parent directories are created."
+    },
+    "icons_dir": {
+      "type": "string",
+      "description": "Directory holding lucide-<name>-navy.svg/.png icon pairs for the containers pattern. Optional: defaults to <template-dir>/assets/icons."
+    },
+    "slides": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/slide"
+      }
+    }
+  },
+  "$defs": {
+    "band": {
+      "type": "object",
+      "description": "Takeaway band/pill copy: bold lead + regular body.",
+      "properties": {
+        "lead": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        }
+      }
+    },
+    "regionHint": {
+      "type": "object",
+      "description": "compose: where a block sits. One of slot / region / region_in (region wins over slot, region_in over region), optionally subdivided. Slots (full grid width): top = lead-in strip 1.50-1.85 in, upper = 1.90-3.80, body = 1.90-5.70, lower = 3.90-5.70, lead = 5.75-6.10, footer/band = 6.15-7.05, full = 1.50-6.90.",
+      "properties": {
+        "slot": {
+          "type": "string",
+          "enum": ["top", "upper", "body", "lower", "lead", "footer", "band", "full"]
+        },
+        "region": {
+          "type": "object",
+          "description": "Fractions of the charte grid content box (x: 0 = 0.83 in, 1 = 12.383 in; y: 0 = 1.50 in, 1 = 6.90 in).",
+          "properties": {
+            "x": {"type": "number", "minimum": 0, "maximum": 1},
+            "y": {"type": "number", "minimum": 0, "maximum": 1},
+            "w": {"type": "number", "minimum": 0, "maximum": 1},
+            "h": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        },
+        "region_in": {
+          "type": "object",
+          "description": "Absolute inches.",
+          "properties": {
+            "x": {"type": "number"},
+            "y": {"type": "number"},
+            "w": {"type": "number"},
+            "h": {"type": "number"}
+          }
+        },
+        "cols": {"type": "integer", "minimum": 1, "description": "Subdivide the box width into this many equal columns (equal_columns, comex gutter 0.17 by default)."},
+        "col": {"type": "integer", "minimum": 0, "description": "Column index for cols/grid subdivision."},
+        "rows": {"type": "integer", "minimum": 1, "description": "Subdivide the box height into this many equal rows."},
+        "row": {"type": "integer", "minimum": 0, "description": "Row index for rows subdivision."},
+        "gutter": {"type": "number", "description": "Gutter for cols subdivision (default 0.17 in)."},
+        "grid": {"type": "string", "description": "Named equal_columns grid registered by an equal_columns block; used with col."}
+      }
+    },
+    "composeBlock": {
+      "type": "object",
+      "required": ["primitive"],
+      "description": "One motif-library primitive with its content params and an optional region hint. Unknown params are a build error (fail-loud typo guard).",
+      "properties": {
+        "primitive": {
+          "enum": [
+            "equal_columns",
+            "spine_card",
+            "phase_column",
+            "chevron_strip",
+            "chevron_band",
+            "kpi_card",
+            "takeaway_band",
+            "takeaway_pill",
+            "numbered_badge",
+            "badge_row",
+            "container_with_inner_cards",
+            "stadium_row",
+            "icon_chip",
+            "lead_in",
+            "title_and_subtitle",
+            "styled_table",
+            "text"
+          ],
+          "description": "equal_columns registers a named grid ({\"as\": \"<name>\", \"n\": <n>, \"gutter\"}); title_and_subtitle is honored at slide level; badge_row renders WHITE titles + muted body (summary anatomy - navy surface required); styled_table/numbered_badge/badge_row ignore the region height (they size themselves)."
+        },
+        "title": {"type": "string", "description": "title_and_subtitle / spine_card / phase_column / container heading."},
+        "subtitle": {"type": "string", "description": "title_and_subtitle: the 14 pt blue subtitle line."},
+        "text": {"type": "string", "description": "lead_in / takeaway_pill text."},
+        "num": {"type": "string", "description": "spine_card / numbered_badge number."},
+        "number": {"type": "string", "description": "numbered_badge number."},
+        "color": {"type": "string", "description": "spine_card spine color (absent = ladder by block index)."},
+        "band_color": {"type": "string", "description": "phase_column header band color (absent = ladder)."},
+        "band_text": {"type": "string", "description": "phase_column band text (caps kicker)."},
+        "kicker": {"type": "string", "description": "phase_column band_text alias."},
+        "band_h": {"type": "number", "description": "phase_column band height (default 0.68)."},
+        "items": {"type": "array", "description": "phase_column bullets; badge_row items [{num,title,body}]."},
+        "bullets": {"type": "array", "description": "phase_column items alias."},
+        "invert": {"type": "boolean", "description": "phase_column: solid navy body with light text."},
+        "labels": {"type": "array", "description": "chevron_strip/chevron_band labels."},
+        "colors": {"type": "array", "description": "chevron colors (absent = ladder cycled; adjacent chevrons may never share a fill - chevron_strip refuses)."},
+        "h": {"type": "number", "description": "Chevron/pill/band height where the primitive takes one."},
+        "size": {"type": "number", "description": "Label size in pt."},
+        "value": {"type": "string", "description": "kpi_card numeral."},
+        "caption": {"type": "string", "description": "kpi_card caption."},
+        "lead": {"type": "string", "description": "takeaway_band bold lead-in."},
+        "body": {"type": "string", "description": "takeaway_band regular rest."},
+        "fill": {"type": "string", "description": "takeaway_pill / numbered_badge / icon_chip fill color."},
+        "cards": {"type": "array", "description": "container_with_inner_cards inner card texts."},
+        "heading": {"type": "string", "description": "container_with_inner_cards heading."},
+        "tint": {"type": "string", "description": "container tint (default pale)."},
+        "chip": {"type": "boolean", "description": "container: reserve head room for an icon chip."},
+        "icon": {"type": "string", "description": "icon_chip: lucide name resolved in icons_dir as lucide-<name>-navy.{svg,png}."},
+        "paras": {"type": "array", "description": "text/stadium_row paragraphs: strings or {text, size>=9, bold, color, font, align, leading<=1.2, spc_bef, spc_aft, bullet(false|dot)}."},
+        "cx": {"type": "number", "description": "numbered_badge/icon_chip center x in inches (default: region center)."},
+        "cy": {"type": "number", "description": "numbered_badge/icon_chip center y in inches (default: region center)."},
+        "d": {"type": "number", "description": "numbered_badge/icon_chip diameter (default 0.6)."},
+        "headers": {"type": "array", "description": "styled_table header labels."},
+        "rows": {"type": "array", "description": "styled_table rows of cell strings (string arrays)."},
+        "col_widths": {"type": "array", "description": "styled_table per-column widths in inches."},
+        "line": {"type": "string", "description": "stadium_row outline color (default pale)."},
+        "anchor": {"type": "string", "enum": ["top", "middle", "bottom"], "description": "text block vertical anchor."},
+        "wrap": {"type": "boolean", "description": "text block word wrap (default true)."},
+        "as": {"type": "string", "description": "equal_columns: register the resolved columns under this grid name."}
+      }
+    },
+    "slide": {
+      "type": "object",
+      "required": [
+        "pattern"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "pattern": {
+          "enum": [
+            "cover",
+            "spine_cards",
+            "phase_columns",
+            "kicker_columns",
+            "kpi_cards",
+            "header_cards",
+            "badge_steps",
+            "navy_columns",
+            "containers",
+            "summary",
+            "closing",
+            "styled_table",
+            "takeaway",
+            "chevron_badges",
+            "compose"
+          ],
+          "description": "Which SOTA motif pattern this slide composes (and which template host slide it uses). \"compose\" takes the lowest free content host (0 is the cover host) instead of a fixed one."
+        },
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/composeBlock"
+          },
+          "description": "compose only: one block places ONE motif-library primitive. Region hint: \"slot\" (top/upper/body/lower/lead/footer/full), \"region\" {x,y,w,h} as fractions of the charte grid content box (x 0.83..12.383 in, y 1.50..6.90 in), or \"region_in\" {x,y,w,h} in inches; subdivided by \"cols\"/\"col\"/\"gutter\" (equal columns), \"rows\"/\"row\" (equal heights), or a named \"grid\" registered by an equal_columns block. Absent colors cycle the sequence ladder (navy/blue/red/purple, position = process position); named colors: navy, blue, pale, red, purple, ink, primary, hairline, band, muted, white, 'auto', or a 6-digit hex. Explicit text sizes below 9 pt and leadings above 1.2 are refused at compose time."
+        },
+        "title_color": {
+          "type": "string",
+          "description": "compose: title run color (e.g. 'FFFFFF' over a navy backdrop)."
+        },
+        "grid": {
+          "type": "object",
+          "description": "compose: custom charte grid {x0, x1, top, bottom} in inches; defaults to the SOTA grid (0.83, 12.383, 1.50, 6.90).",
+          "properties": {
+            "x0": {"type": "number"},
+            "x1": {"type": "number"},
+            "top": {"type": "number"},
+            "bottom": {"type": "number"}
+          }
+        },
+        "title": {
+          "description": "Slide title (content patterns: one line, fits the 9.76 in 32 pt block; cover: list of 40 pt white lines)."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "14 pt brand-blue subtitle line under the title."
+        },
+        "lead": {
+          "type": "string",
+          "description": "Bold navy lead-in line above/below the main motif."
+        },
+        "cards": {
+          "type": "array",
+          "description": "spine_cards: [{num, title, body}] x4 on the navy/blue/red/purple ladder; header_cards: [{title, body}] x4 as header-band cards."
+        },
+        "columns": {
+          "type": "array",
+          "description": "phase_columns: [{kicker, title, bullets[]}] x4 (last column inverted by default); kicker_columns: [{kicker, bullets[]}] x4 numbered kickers; navy_columns: [{kicker, bullets[]}] x3 navy-header columns."
+        },
+        "kpis": {
+          "type": "array",
+          "description": "kpi_cards: [{value, caption}] x4 — 24 pt blue numeral + caption."
+        },
+        "chevrons": {
+          "type": "array",
+          "description": "Native chevron strip labels (phase_columns: 4 on the band; kpi_cards: 4 chunky; header_cards: 7 flow steps; chevron_badges: 5 ladder steps under numbered badges)."
+        },
+        "chevron_colors": {
+          "type": "array",
+          "description": "Optional chevron hex colors; defaults to the sequence ladder."
+        },
+        "invert_last": {
+          "type": "boolean",
+          "default": true,
+          "description": "phase_columns: render the last column as solid navy with light text."
+        },
+        "band": {
+          "$ref": "#/$defs/band"
+        },
+        "close": {
+          "$ref": "#/$defs/band",
+          "description": "header_cards closing paragraph (bold lead + regular body)."
+        },
+        "steps": {
+          "type": "array",
+          "description": "badge_steps: [{num, label, subs[]}] x4 — numbered badge above a chevron with a sub-list beneath."
+        },
+        "containers": {
+          "type": "array",
+          "description": "containers: [{heading, icon, cards[]}] x3 — tinted container with white inner cards and an optional Lucide icon chip (icon name without the lucide-/-navy suffix)."
+        },
+        "pill": {
+          "type": "string",
+          "description": "containers: brand-blue stadium pill text."
+        },
+        "intro": {
+          "type": "string",
+          "description": "summary: muted intro line under the title."
+        },
+        "rows": {
+          "type": "array",
+          "description": "summary: [{num, title, body}] x3 — numbered badge rows on the navy gradient. takeaway: [{title|lead, body}] x3 — numbered-badge rows (16 pt navy title + 12 pt body, the white sibling of the summary pattern); a trailing em dash on lead is stripped."
+        },
+        "next": {
+          "$ref": "#/$defs/band",
+          "description": "summary: next-step line under the red rule."
+        },
+        "backdrop": {
+          "type": "string",
+          "description": "summary: navy gradient image; 'template:assets/backdrop-navy.jpg' resolves inside the template dir. Falls back to a plain navy rectangle when missing."
+        },
+        "visual": {
+          "type": "string",
+          "description": "cover: circular-cropped visual placed inside the layout arc ring; omit for a text-only cover."
+        },
+        "meta": {
+          "type": "string",
+          "description": "cover: audience/audience line (14 pt muted)."
+        },
+        "date": {
+          "type": "string",
+          "description": "cover: date line (14 pt muted)."
+        },
+        "heading": {
+          "type": "string",
+          "description": "closing: 32 pt red heading."
+        },
+        "blocks": {
+          "type": "array",
+          "description": "closing: two paragraph lists rendered in outlined stadium rows on the navy background."
+        },
+        "headers": {
+          "type": "array",
+          "description": "styled_table: header row labels (navy header, white semibold)."
+        },
+        "col_widths": {
+          "type": "array",
+          "description": "styled_table: per-column widths in inches; defaults to [2.9, 4.75, 3.9]."
+        }
+      }
+    }
+  }
+}
