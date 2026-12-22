@@ -73,6 +73,20 @@ live skill directory; all evidence lives home-side under
 - Selfcheck: `scripts/selfcheck.sh` PASS (imports, schema consistency,
   starter build + lint + qa_gate).
 
+## Additive ask — enhanced POC-IA rebuild (001.msg)
+
+The POC lane's rebrand deck (`poc-ia-deck-rebrand`, 21 slides) was rebuilt as
+a v2 using the enhanced skill, entirely home-side under
+`/Users/p.corteel/firstmate/data/poc-ia-deck-rebrand/enhanced/` (builder +
+spec + deck + 60-dpi renders + `ADDENDUM.md`). Slides 9 and 21 were
+re-expressed as `compose` slides (KPI-card rows + phase columns / badge-row
+spine) where v1 had compressed the source's stat chips into prose; the other
+19 pages are byte-identical at render level (19/21 same-environment 60-dpi
+page diff — the regression proof). Full suite PASS on the v2 (lint 0 errors,
+qa_gate, validate). The rebuild drove two compose-engine improvements that
+are part of this commit's `compose_blocks.py`: palette-name `title_color`
+and the title-without-subtitle idx-16 re-anchor (see `ADDENDUM.md`).
+
 ## Notes
 
 - The pinned venv's python-pptx is patched: `Presentation.slides` canonicalizes

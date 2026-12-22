@@ -133,9 +133,22 @@ def place_title(slide, text, color=None):
     _zero_insets(t)
     if color:
         from pptx.dml.color import RGBColor
+        v = str(color).strip().lower()
+        hexv = NAMED_COLORS.get(v, color)
         for r in t.text_frame.paragraphs[0].runs:
-            r.font.color.rgb = RGBColor.from_string(color)
+            r.font.color.rgb = RGBColor.from_string(hexv)
     return t
+
+
+def _reanchor_empty_subtitle(slide):
+    """Title without subtitle: still move the layout's idx-16 placeholder to
+    the subtitle anchor (2.20, 0.73) - some layouts carry it at 0.70, where
+    the empty ph touches the title band and trips the title-clearance check."""
+    for ph in slide.placeholders:
+        if ph.placeholder_format.idx == 16:
+            _place_ph(ph, 2.20, 0.73, 9.33, 0.35)
+            _zero_insets(ph)
+            return
 
 
 def place_subtitle(slide, text):
@@ -581,6 +594,8 @@ def compose_slide(slide, blocks, ctx, title=None, subtitle=None,
         place_title(slide, title, color=title_color)
     if subtitle:
         place_subtitle(slide, subtitle)
+    else:
+        _reanchor_empty_subtitle(slide)
     for n, b in enumerate(blocks):
         if not isinstance(b, dict):
             raise ComposeError(f"block {n} is not an object")
