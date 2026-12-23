@@ -42,7 +42,8 @@ from motifs import (SLIDE_W, MARGIN_L, CONTENT_R, CONTENT_W, CONTENT_TOP,
                     chevron_strip, chevron_band, kpi_card, takeaway_band,
                     takeaway_pill, numbered_badge, badge_row,
                     container_with_inner_cards, stadium_row, icon_chip,
-                    lead_in, title_and_subtitle, styled_table)
+                    lead_in, title_and_subtitle, styled_table, status_bar,
+                    gradient_gauge)
 
 # ------------------------------------------------------------- charte grid
 # The SOTA content box every region hint maps into: x0..x1 horizontally,
@@ -228,7 +229,7 @@ def resolve_box(b, grid, state):
                 f"col {i} out of range for grid {name!r} ({len(cols)} columns)")
         x, w = cols[i]
         box[0], box[2] = x, w
-    elif "cols" in b:
+    elif "cols" in b and isinstance(b["cols"], int):
         n = b["cols"]
         i = b.get("col", 0)
         if n < 1:
@@ -238,7 +239,7 @@ def resolve_box(b, grid, state):
         gutter = b.get("gutter", GUTTER_COMEX)
         x, w = equal_columns(n, gutter, x0=box[0], total=box[2])[i]
         box[0], box[2] = x, w
-    if "rows" in b:
+    if "rows" in b and isinstance(b["rows"], int):
         m = b["rows"]
         j = b.get("row", 0)
         if m < 1:
@@ -445,7 +446,28 @@ def _pl_styled_table(slide, box, p, ctx, i):
     styled_table(slide, box[0], box[1], box[2], headers, rows,
                  col_w=p.get("col_widths"),
                  header_h=p.get("header_h", 0.44),
-                 row_h=p.get("row_h", 0.52), size=p.get("size", 12))
+                 row_h=p.get("row_h", 0.52), size=p.get("size", 12),
+                 status_col=p.get("status_col"))
+
+
+def _pl_status_bar(slide, box, p, ctx, i):
+    level = p.get("level")
+    if not level:
+        raise ComposeError("status_bar needs a level")
+    status_bar(slide, box[0], box[1], box[2], box[3], level,
+               label=p.get("label"), size=p.get("size", 10.5))
+
+
+def _pl_gradient_gauge(slide, box, p, ctx, i):
+    pct = p.get("percent")
+    if pct is None:
+        raise ComposeError("gradient_gauge needs a percent")
+    gradient_gauge(slide, box[0], box[1], box[2], box[3], pct,
+                   label=p.get("label"), suffix=p.get("suffix", "%"),
+                   track=p.get("track", PALE),
+                   from_color=p.get("from_color", BLUE),
+                   to_color=p.get("to_color", "2E9E4F"),
+                   size=p.get("size", 12))
 
 
 def _text_para(t, where):
@@ -527,6 +549,8 @@ PLACERS = {
     "lead_in": _pl_lead_in,
     "title_and_subtitle": _pl_title_and_subtitle,
     "styled_table": _pl_styled_table,
+    "status_bar": _pl_status_bar,
+    "gradient_gauge": _pl_gradient_gauge,
     "text": _pl_text,
     "equal_columns": _pl_equal_columns,
 }
@@ -555,7 +579,10 @@ PARAMS = {
     "lead_in": {"text", "size"},
     "title_and_subtitle": {"title", "subtitle"},
     "styled_table": {"headers", "rows", "col_widths", "header_h", "row_h",
-                     "size"},
+                     "size", "status_col"},
+    "status_bar": {"level", "label", "size"},
+    "gradient_gauge": {"percent", "label", "suffix", "track", "from_color",
+                       "to_color", "size"},
     "text": {"paras", "anchor", "wrap"},
     "equal_columns": {"n", "gutter", "as"},
 }
