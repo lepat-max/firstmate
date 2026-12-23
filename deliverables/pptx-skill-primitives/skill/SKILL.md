@@ -147,11 +147,23 @@ spec → motif library → QA gate → validate.**
   backdrop) and `grid` (per-slide `{x0, x1, top, bottom}` override). Each
   block = ONE primitive + a region hint + params; unknown
   primitive/param/slot fails loud (the error lists the accepted names).
-  - Primitives (17): `spine_card`, `phase_column`, `chevron_strip`,
+  - Primitives (20): `spine_card`, `phase_column`, `chevron_strip`,
     `chevron_band`, `kpi_card`, `takeaway_band`, `takeaway_pill`,
     `numbered_badge`, `badge_row`, `container_with_inner_cards`,
     `stadium_row`, `icon_chip`, `lead_in`, `title_and_subtitle`,
-    `styled_table`, `text`, `equal_columns`.
+    `styled_table`, `text`, `equal_columns`, `chip`, `flow_arrow`,
+    `hbar`.
+  - `chip` = rounded pale card with a bold navy title and optional 10.5 pt
+    sub line — the building block for source-faithful architecture and
+    service-topology slides (service cards, integration tiles, rule chips).
+  - `flow_arrow` = thin straight connector between chips: right-pointing
+    when the region gives `w`, down-pointing when it gives `h` (muted by
+    default). Chips + flow_arrows re-create an architecture diagram with
+    explicit connectors instead of a chevron strip.
+  - `hbar` = palette-colored horizontal breakdown bar (bold label left,
+    bar scaled `value/vmax`, bold count right; `color` = named palette or
+    6-hex) — use for “répartition” rows; pick one ladder color per row,
+    never a rainbow.
   - Region resolution order: `region_in` (inches) | `region` (FRACTIONS of
     the content box x 0.83→12.383, y 1.50→6.90) | `slot` (named; default
     `body`) — then an optional subdivision: `grid`+`col` (a named

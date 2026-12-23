@@ -43,7 +43,7 @@ from motifs import (SLIDE_W, MARGIN_L, CONTENT_R, CONTENT_W, CONTENT_TOP,
                     takeaway_pill, numbered_badge, badge_row,
                     container_with_inner_cards, stadium_row, icon_chip,
                     lead_in, title_and_subtitle, styled_table, status_bar,
-                    gradient_gauge)
+                    gradient_gauge, chip, flow_arrow, hbar)
 
 # ------------------------------------------------------------- charte grid
 # The SOTA content box every region hint maps into: x0..x1 horizontally,
@@ -458,6 +458,30 @@ def _pl_status_bar(slide, box, p, ctx, i):
                label=p.get("label"), size=p.get("size", 10.5))
 
 
+def _pl_chip(slide, box, p, ctx, i):
+    t = p.get("title")
+    if not t:
+        raise ComposeError("chip needs a title")
+    chip(slide, box[0], box[1], box[2], box[3], t, sub=p.get("sub"),
+         fill=p.get("fill", PALE), title_size=p.get("title_size", 12.5),
+         sub_size=p.get("sub_size", 10.5))
+
+
+def _pl_flow_arrow(slide, box, p, ctx, i):
+    flow_arrow(slide, box[0], box[1], w=p.get("w"), h=p.get("h"),
+               color=p.get("color", MUTED))
+
+
+def _pl_hbar(slide, box, p, ctx, i):
+    for k in ("label", "value", "vmax", "count"):
+        if p.get(k) is None:
+            raise ComposeError(f"hbar needs {k}")
+    hbar(slide, box[0], box[1], box[2], p["label"], p["value"], p["vmax"],
+         p["count"], label_w=p.get("label_w", 1.81),
+         count_w=p.get("count_w", 0.9), h=p.get("h", 0.17),
+         color=p.get("color", BLUE), label_size=p.get("label_size", 10.5))
+
+
 def _pl_gradient_gauge(slide, box, p, ctx, i):
     pct = p.get("percent")
     if pct is None:
@@ -550,6 +574,9 @@ PLACERS = {
     "title_and_subtitle": _pl_title_and_subtitle,
     "styled_table": _pl_styled_table,
     "status_bar": _pl_status_bar,
+    "chip": _pl_chip,
+    "flow_arrow": _pl_flow_arrow,
+    "hbar": _pl_hbar,
     "gradient_gauge": _pl_gradient_gauge,
     "text": _pl_text,
     "equal_columns": _pl_equal_columns,
@@ -581,6 +608,10 @@ PARAMS = {
     "styled_table": {"headers", "rows", "col_widths", "header_h", "row_h",
                      "size", "status_col"},
     "status_bar": {"level", "label", "size"},
+    "chip": {"title", "sub", "fill", "title_size", "sub_size"},
+    "flow_arrow": {"w", "h", "color"},
+    "hbar": {"label", "value", "vmax", "count", "label_w", "count_w", "h",
+             "color", "label_size"},
     "gradient_gauge": {"percent", "label", "suffix", "track", "from_color",
                        "to_color", "size"},
     "text": {"paras", "anchor", "wrap"},

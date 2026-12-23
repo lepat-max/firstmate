@@ -379,13 +379,13 @@ def container_with_inner_cards(slide, x, y, w, h, heading, cards, tint=PALE,
 # ------------------------------------------------- status bars & gauges
 # Level -> fill color for status chips/bars (accent-free charte hues).
 STATUS_COLORS = {
-    "realise": "12B76A",        # green — done, functional (charte-vivid)
-    "simule": "FFB020",         # amber — local stand-in
-    "simplifie": "FFB020",      # amber — reduced scope, functional
-    "partiel": "FF8A3D",        # orange — base done, finish pending
-    "non realise": "FF5252",    # charte RED — not in the demo perimeter
-    "non-realise": "FF5252",
-    "en cours": "2F6FED",       # PRIMARY blue — in progress
+    "realise": "45B583",        # soft green — done, functional
+    "simule": "FFBE55",         # soft amber — local stand-in
+    "simplifie": "FFBE55",      # soft amber — reduced scope, functional
+    "partiel": "FF9E5E",        # soft orange — base done, finish pending
+    "non realise": "FF7B7B",    # soft red — not in the demo perimeter
+    "non-realise": "FF7B7B",
+    "en cours": "6C8FF0",       # soft blue — in progress
 }
 
 
@@ -414,7 +414,7 @@ def status_bar(slide, x, y, w, h, level, label=None, size=10.5):
 
 
 def gradient_gauge(slide, x, y, w, h, percent, label=None, suffix="%",
-                   track=PALE, from_color=BLUE, to_color="12B76A",
+                   track=PALE, from_color=BLUE, to_color="45B583",
                    size=12):
     """Horizontal gradient gauge rendering a percentage 0-100.
 
@@ -446,6 +446,53 @@ def gradient_gauge(slide, x, y, w, h, percent, label=None, suffix="%",
              [P(text, size=size, bold=True, color=INK,
                 align=PP_ALIGN.RIGHT)],
              name="Gauge label")
+
+
+def chip(slide, x, y, w, h, title, sub=None, fill=PALE, title_size=12.5,
+         sub_size=10.5):
+    """Rounded pale chip with a bold navy title (and optional sub line) —
+    the source-deck service/integration card look."""
+    add_shape(slide, MSO_SHAPE.ROUNDED_RECTANGLE, x, y, w, h, fill=fill,
+              adj=min(0.14, 0.09 / max(h, 0.01)), name=f"Chip {title}")
+    if sub:
+        add_text(slide, x + 0.12, y + h * 0.14, w - 0.24, h * 0.86,
+                 [P(title, size=title_size, bold=True, color=NAVY,
+                    leading=1.0),
+                  P(sub, size=sub_size, color=INK, leading=1.05)],
+                 name=f"Chip {title} texte")
+    else:
+        add_text(slide, x + 0.12, y, w - 0.24, h,
+                 [P(title, size=title_size, bold=True, color=NAVY,
+                    align=PP_ALIGN.CENTER, leading=1.0)],
+                 anchor=MSO_ANCHOR.MIDDLE, name=f"Chip {title} texte")
+
+
+def flow_arrow(slide, x, y, w=None, h=None, color=MUTED):
+    """Thin straight flow arrow: right-pointing when `w` is given,
+    down-pointing when `h` is given (source-deck connector look)."""
+    if h is None:
+        add_shape(slide, MSO_SHAPE.RIGHT_ARROW, x, y, w or 0.3, 0.12,
+                  fill=color, name="Flèche flux")
+    else:
+        add_shape(slide, MSO_SHAPE.DOWN_ARROW, x, y, 0.12, h,
+                  fill=color, name="Flèche flux")
+
+
+def hbar(slide, x, y, w, label, value, vmax, count, label_w=1.81,
+         count_w=0.9, h=0.17, color=BLUE, label_size=10.5):
+    """Palette-colored horizontal bar of a breakdown: bold label left,
+    bar scaled value/vmax, count right (source 'répartition' look)."""
+    add_text(slide, x, y - 0.03, label_w, h + 0.06,
+             [P(label, size=label_size, bold=True, color=INK, leading=1.0)],
+             anchor=MSO_ANCHOR.MIDDLE, name=f"Barre {label} libellé")
+    bw = max((w - label_w - count_w - 0.1) * (value / vmax if vmax else 0),
+             0.08)
+    add_shape(slide, MSO_SHAPE.ROUNDED_RECTANGLE, x + label_w, y, bw, h,
+              fill=color, adj=0.5, name=f"Barre {label}")
+    add_text(slide, x + w - count_w, y - 0.03, count_w, h + 0.06,
+             [P(str(count), size=label_size, bold=True, color=INK,
+                align=PP_ALIGN.RIGHT, leading=1.0)],
+             anchor=MSO_ANCHOR.MIDDLE, name=f"Barre {label} valeur")
 
 
 def stadium_row(slide, x, y, w, h, text_paras, line=PALE):
