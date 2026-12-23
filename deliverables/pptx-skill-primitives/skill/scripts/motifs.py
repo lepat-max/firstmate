@@ -379,13 +379,13 @@ def container_with_inner_cards(slide, x, y, w, h, heading, cards, tint=PALE,
 # ------------------------------------------------- status bars & gauges
 # Level -> fill color for status chips/bars (accent-free charte hues).
 STATUS_COLORS = {
-    "realise": "2E9E4F",        # green — done, functional
-    "simule": "E8A13D",         # amber — local stand-in
-    "simplifie": "E8A13D",      # amber — reduced scope, functional
-    "partiel": "E07B39",        # orange — base done, finish pending
-    "non realise": "C0392B",    # red — not in the demo perimeter
-    "non-realise": "C0392B",
-    "en cours": "4472C4",       # blue — in progress
+    "realise": "12B76A",        # green — done, functional (charte-vivid)
+    "simule": "FFB020",         # amber — local stand-in
+    "simplifie": "FFB020",      # amber — reduced scope, functional
+    "partiel": "FF8A3D",        # orange — base done, finish pending
+    "non realise": "FF5252",    # charte RED — not in the demo perimeter
+    "non-realise": "FF5252",
+    "en cours": "2F6FED",       # PRIMARY blue — in progress
 }
 
 
@@ -414,7 +414,7 @@ def status_bar(slide, x, y, w, h, level, label=None, size=10.5):
 
 
 def gradient_gauge(slide, x, y, w, h, percent, label=None, suffix="%",
-                   track=PALE, from_color=BLUE, to_color="2E9E4F",
+                   track=PALE, from_color=BLUE, to_color="12B76A",
                    size=12):
     """Horizontal gradient gauge rendering a percentage 0-100.
 

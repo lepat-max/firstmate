@@ -466,7 +466,7 @@ def _pl_gradient_gauge(slide, box, p, ctx, i):
                    label=p.get("label"), suffix=p.get("suffix", "%"),
                    track=p.get("track", PALE),
                    from_color=p.get("from_color", BLUE),
-                   to_color=p.get("to_color", "2E9E4F"),
+                   to_color=p.get("to_color", "12B76A"),
                    size=p.get("size", 12))
 
 
