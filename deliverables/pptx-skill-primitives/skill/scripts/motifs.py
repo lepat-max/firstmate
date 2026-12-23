@@ -370,7 +370,10 @@ def container_with_inner_cards(slide, x, y, w, h, heading, cards, tint=PALE,
         cy = top + i * (ch + gap)
         add_shape(slide, MSO_SHAPE.ROUNDED_RECTANGLE, x + 0.25, cy, cw, ch,
                   fill="FFFFFF", adj=0.10, name=f"Carte interne {i + 1}")
-        add_text(slide, x + 0.42, cy + 0.08, cw - 0.34, ch - 0.16,
+        # text box = the full card height, middle-anchored: the card is the
+        # visual bound the QA overflow check judges the text against
+        # (vertical padding comes from the centering, spec G10)
+        add_text(slide, x + 0.42, cy, cw - 0.34, ch,
                  [P(card, size=11.5, color=INK, align=PP_ALIGN.CENTER,
                     leading=1.1)],
                  anchor=MSO_ANCHOR.MIDDLE, name=f"Texte carte interne {i + 1}")
@@ -449,17 +452,26 @@ def gradient_gauge(slide, x, y, w, h, percent, label=None, suffix="%",
 
 
 def chip(slide, x, y, w, h, title, sub=None, fill=PALE, title_size=12.5,
-         sub_size=10.5):
+         sub_size=10.5, center=False):
     """Rounded pale chip with a bold navy title (and optional sub line) —
-    the source-deck service/integration card look."""
+    the source-deck service/integration card look. center=True anchors the
+    title+sub block on the chip's vertical middle (the flow-row look);
+    the default keeps the legacy top-leaning layout."""
     add_shape(slide, MSO_SHAPE.ROUNDED_RECTANGLE, x, y, w, h, fill=fill,
               adj=min(0.14, 0.09 / max(h, 0.01)), name=f"Chip {title}")
     if sub:
-        add_text(slide, x + 0.12, y + h * 0.14, w - 0.24, h * 0.86,
-                 [P(title, size=title_size, bold=True, color=NAVY,
-                    leading=1.0),
-                  P(sub, size=sub_size, color=INK, leading=1.05)],
-                 name=f"Chip {title} texte")
+        if center:
+            add_text(slide, x + 0.12, y, w - 0.24, h,
+                     [P(title, size=title_size, bold=True, color=NAVY,
+                        leading=1.0),
+                      P(sub, size=sub_size, color=INK, leading=1.05)],
+                     anchor=MSO_ANCHOR.MIDDLE, name=f"Chip {title} texte")
+        else:
+            add_text(slide, x + 0.12, y + h * 0.14, w - 0.24, h * 0.86,
+                     [P(title, size=title_size, bold=True, color=NAVY,
+                        leading=1.0),
+                      P(sub, size=sub_size, color=INK, leading=1.05)],
+                     name=f"Chip {title} texte")
     else:
         add_text(slide, x + 0.12, y, w - 0.24, h,
                  [P(title, size=title_size, bold=True, color=NAVY,
@@ -476,6 +488,98 @@ def flow_arrow(slide, x, y, w=None, h=None, color=MUTED):
     else:
         add_shape(slide, MSO_SHAPE.DOWN_ARROW, x, y, 0.12, h,
                   fill=color, name="Flèche flux")
+
+
+# ------------------------------------------------------- chip flow rows
+# The chip-sequence contract (rendering + QA): a sequence row is ONE line of
+# chips separated by exact, equal arrow gaps; each arrow is horizontally
+# centered in its gap and vertically centered on the chip height and never
+# overlaps a shape. Hand-placing flow_arrows next to chips cannot keep that
+# contract (the arrow size is fixed while the region fractions drift), so the
+# layout lives here and the geometry is computed once, from chip boxes.
+CHIP_FLOW_GAP = 0.42             # default chip-to-chip gap (arrow + margins)
+CHIP_FLOW_ARROW_W = 0.30         # right-arrow width inside a gap
+CHIP_FLOW_ARROW_H = 0.12         # arrow shaft height (right and down alike)
+CHIP_FLOW_CLEAR = 0.04           # min arrow-to-chip clearance inside a gap
+CHIP_FLOW_CONNECT_MARGIN = 0.06  # fixed clearance above/below a down connector
+
+
+def chip_flow_row(slide, x, y, w, h, items, gap=CHIP_FLOW_GAP, widths=None,
+                  arrows=True, fill=PALE, title_size=12.5, sub_size=10.5,
+                  arrow_color=MUTED, arrow_w=CHIP_FLOW_ARROW_W):
+    """One line of chips with the sequence-arrow contract built in.
+
+    items = ordered [{"title", "sub"?}, ...]; chips are laid out left to
+    right on ONE line, separated by exact, equal `gap`s, each gap carrying a
+    right-pointing arrow horizontally centered in the gap and vertically
+    centered on the chip height (arrows=False lays out the same rhythm
+    without arrow shapes — the target row of vertical connectors).
+    widths = relative width weights (default: equal shares of the row minus
+    the fixed gaps). Raises ValueError when a gap could not hold its arrow
+    clear of both chips, so a bad input stops at build time. Returns the
+    chip boxes [(left, width), ...] so a chip_flow_connector can attach at
+    a chip's horizontal center.
+    """
+    n = len(items)
+    if n < 1:
+        raise ValueError("chip_flow_row needs at least one item")
+    if arrows and n < 2:
+        raise ValueError("chip_flow_row with arrows needs at least 2 items")
+    min_gap = arrow_w + 2 * CHIP_FLOW_CLEAR
+    if gap < min_gap:
+        raise ValueError(
+            f"chip_flow_row: gap {gap:.2f}\" cannot hold a {arrow_w:.2f}\" "
+            f"arrow clear of both chips (need >= {min_gap:.2f}\") - a "
+            f"sequence row's arrows must never overlap a chip")
+    weights = list(widths) if widths is not None else [1.0] * n
+    if len(weights) != n:
+        raise ValueError(
+            f"chip_flow_row: widths ({len(weights)}) must match items ({n})")
+    if any(wt <= 0 for wt in weights):
+        raise ValueError("chip_flow_row: widths must be positive weights")
+    span = w - (n - 1) * gap
+    if span <= 0:
+        raise ValueError(
+            f"chip_flow_row: row width {w:.2f}\" cannot hold {n} chips "
+            f"with {n - 1} gaps of {gap:.2f}\"")
+    boxes = []
+    cx = x
+    for i, it in enumerate(items):
+        title = str(it.get("title", "")).strip() if isinstance(it, dict) else ""
+        if not title:
+            raise ValueError(f"chip_flow_row item {i} needs a title")
+        cw = span * weights[i] / sum(weights)
+        chip(slide, cx, y, cw, h, title, sub=it.get("sub"), fill=fill,
+             title_size=title_size, sub_size=sub_size, center=True)
+        boxes.append((cx, cw))
+        cx += cw + gap
+    if arrows:
+        for i in range(n - 1):
+            gx = boxes[i][0] + boxes[i][1]
+            ax = gx + (gap - arrow_w) / 2.0
+            ay = y + (h - CHIP_FLOW_ARROW_H) / 2.0
+            add_shape(slide, MSO_SHAPE.RIGHT_ARROW, ax, ay, arrow_w,
+                      CHIP_FLOW_ARROW_H, fill=arrow_color,
+                      name=f"Flèche flux {i + 1}")
+    return boxes
+
+
+def chip_flow_connector(slide, top, bottom, cx, color=MUTED, w=0.12,
+                        margin=CHIP_FLOW_CONNECT_MARGIN):
+    """Down arrow attached between two rows at a chip's horizontal center:
+    the arrow top sits `margin` below the upper row's bottom edge and the
+    arrow bottom `margin` above the lower row's top edge, so it can never
+    touch either shape. `top`/`bottom` = the upper row's bottom y and the
+    lower row's top y (inches); `cx` = the from-chip's horizontal center.
+    Raises ValueError when the vertical gap cannot hold the connector."""
+    h = bottom - top - 2 * margin
+    if h < CHIP_FLOW_ARROW_H:
+        raise ValueError(
+            f"chip_flow_connector: vertical gap {bottom - top:.2f}\" cannot "
+            f"hold a connector with {margin:.2f}\" margins on both sides "
+            f"(need >= {2 * margin + CHIP_FLOW_ARROW_H:.2f}\")")
+    add_shape(slide, MSO_SHAPE.DOWN_ARROW, cx - w / 2.0, top + margin, w, h,
+              fill=color, name="Flèche connexion")
 
 
 def hbar(slide, x, y, w, label, value, vmax, count, label_w=1.81,

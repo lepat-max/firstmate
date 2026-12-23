@@ -22,7 +22,8 @@ Block form (JSON):
 Primitives: the public composers of motifs.py (spine_card, phase_column,
 chevron_strip, chevron_band, kpi_card, takeaway_band, takeaway_pill,
 numbered_badge, badge_row, container_with_inner_cards, stadium_row,
-icon_chip, lead_in, title_and_subtitle, styled_table), the raw text helper
+icon_chip, lead_in, title_and_subtitle, styled_table, chip_flow_row,
+chip_flow_connector), the raw text helper
 (primitive "text") and the equal_columns layout helper (registers a named
 grid that later blocks subdivide into).
 
@@ -43,7 +44,8 @@ from motifs import (SLIDE_W, MARGIN_L, CONTENT_R, CONTENT_W, CONTENT_TOP,
                     takeaway_pill, numbered_badge, badge_row,
                     container_with_inner_cards, stadium_row, icon_chip,
                     lead_in, title_and_subtitle, styled_table, status_bar,
-                    gradient_gauge, chip, flow_arrow, hbar)
+                    gradient_gauge, chip, flow_arrow, hbar,
+                    chip_flow_row, chip_flow_connector, CHIP_FLOW_GAP)
 
 # ------------------------------------------------------------- charte grid
 # The SOTA content box every region hint maps into: x0..x1 horizontally,
@@ -464,12 +466,81 @@ def _pl_chip(slide, box, p, ctx, i):
         raise ComposeError("chip needs a title")
     chip(slide, box[0], box[1], box[2], box[3], t, sub=p.get("sub"),
          fill=p.get("fill", PALE), title_size=p.get("title_size", 12.5),
-         sub_size=p.get("sub_size", 10.5))
+         sub_size=p.get("sub_size", 10.5),
+         center=bool(p.get("center", False)))
 
 
 def _pl_flow_arrow(slide, box, p, ctx, i):
     flow_arrow(slide, box[0], box[1], w=p.get("w"), h=p.get("h"),
                color=p.get("color", MUTED))
+
+
+def _pl_chip_flow_row(slide, box, p, ctx, i, state=None):
+    _need_h("chip_flow_row", box)
+    items = p.get("items")
+    if not items or not isinstance(items, list):
+        raise ComposeError(
+            "chip_flow_row needs items [{title, sub?}] in sequence order")
+    for n_it, it in enumerate(items):
+        if not isinstance(it, dict) or not str(it.get("title", "")).strip():
+            raise ComposeError(f"chip_flow_row item {n_it} needs a title")
+    boxes = chip_flow_row(slide, box[0], box[1], box[2], box[3], items,
+                          gap=p.get("gap", CHIP_FLOW_GAP),
+                          widths=p.get("widths"),
+                          arrows=bool(p.get("arrows", True)),
+                          fill=resolve_color(p.get("fill", "pale"), i),
+                          title_size=p.get("title_size", 12.5),
+                          sub_size=p.get("sub_size", 10.5),
+                          arrow_color=p.get("arrow_color", MUTED),
+                          arrow_w=p.get("arrow_w", 0.30))
+    name = p.get("as")
+    if name:
+        state["rows"][name] = {
+            "x": box[0], "y": box[1], "w": box[2], "h": box[3],
+            "bottom": box[1] + box[3],
+            "spans": boxes,
+            "centers": [bx + bw / 2.0 for bx, bw in boxes],
+        }
+
+
+def _pl_chip_flow_connector(slide, box, p, ctx, i, state=None):
+    fname, tname = p.get("from"), p.get("to")
+    if not fname or not tname:
+        raise ComposeError(
+            'chip_flow_connector needs {"from": "<row>", "chip": <i>, '
+            '"to": "<row>"} - both rows placed first as chip_flow_row '
+            'blocks with "as" names')
+    fr = state["rows"].get(fname)
+    tr = state["rows"].get(tname)
+    if fr is None:
+        raise ComposeError(
+            f"chip_flow_connector: unknown from row {fname!r} - place its "
+            f'chip_flow_row block (with "as": {fname!r}) first')
+    if tr is None:
+        raise ComposeError(
+            f"chip_flow_connector: unknown to row {tname!r} - place its "
+            f'chip_flow_row block (with "as": {tname!r}) first')
+    idx = p.get("chip")
+    if idx is None or not isinstance(idx, int) or \
+            not (0 <= idx < len(fr["centers"])):
+        raise ComposeError(
+            f"chip_flow_connector: chip index {idx!r} out of range for row "
+            f"{fname!r} ({len(fr['centers'])} chips)")
+    cx = fr["centers"][idx]
+    top, bottom = fr["bottom"], tr["y"]
+    if bottom <= top:
+        raise ComposeError(
+            f"chip_flow_connector: to row {tname!r} (top y {bottom:.2f}\") "
+            f"must sit below the from row {fname!r} (bottom y {top:.2f}\")")
+    for bx, bw in tr["spans"]:
+        if bx - 1e-9 <= cx <= bx + bw + 1e-9:
+            break
+    else:
+        raise ComposeError(
+            f"chip_flow_connector: chip center {cx:.2f}\" lands in a gap of "
+            f"row {tname!r} - a connector must attach to a chip, not a gap")
+    chip_flow_connector(slide, top, bottom, cx,
+                        color=p.get("color", MUTED))
 
 
 def _pl_hbar(slide, box, p, ctx, i):
@@ -576,6 +647,8 @@ PLACERS = {
     "status_bar": _pl_status_bar,
     "chip": _pl_chip,
     "flow_arrow": _pl_flow_arrow,
+    "chip_flow_row": _pl_chip_flow_row,
+    "chip_flow_connector": _pl_chip_flow_connector,
     "hbar": _pl_hbar,
     "gradient_gauge": _pl_gradient_gauge,
     "text": _pl_text,
@@ -608,8 +681,11 @@ PARAMS = {
     "styled_table": {"headers", "rows", "col_widths", "header_h", "row_h",
                      "size", "status_col"},
     "status_bar": {"level", "label", "size"},
-    "chip": {"title", "sub", "fill", "title_size", "sub_size"},
+    "chip": {"title", "sub", "fill", "title_size", "sub_size", "center"},
     "flow_arrow": {"w", "h", "color"},
+    "chip_flow_row": {"items", "gap", "widths", "arrows", "fill",
+                      "title_size", "sub_size", "arrow_color", "arrow_w"},
+    "chip_flow_connector": {"from", "chip", "to", "color"},
     "hbar": {"label", "value", "vmax", "count", "label_w", "count_w", "h",
              "color", "label_size"},
     "gradient_gauge": {"percent", "label", "suffix", "track", "from_color",
@@ -631,7 +707,7 @@ def compose_slide(slide, blocks, ctx, title=None, subtitle=None,
         for k in ("x0", "x1", "top", "bottom"):
             if k in grid:
                 g[k] = grid[k]
-    state = {"grids": {}}
+    state = {"grids": {}, "rows": {}}
     placed = []
     has_title_block = any(b.get("primitive") == "title_and_subtitle"
                           for b in blocks)
@@ -671,6 +747,10 @@ def compose_slide(slide, blocks, ctx, title=None, subtitle=None,
         box = resolve_box(b, g, state)
         if primitive == "equal_columns":
             _pl_equal_columns(slide, box, b, ctx, n, state=state)
+        elif primitive == "chip_flow_row":
+            _pl_chip_flow_row(slide, box, b, ctx, n, state=state)
+        elif primitive == "chip_flow_connector":
+            _pl_chip_flow_connector(slide, box, b, ctx, n, state=state)
         else:
             PLACERS[primitive](slide, box, b, ctx, n)
         placed.append(primitive)

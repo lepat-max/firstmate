@@ -147,19 +147,44 @@ spec → motif library → QA gate → validate.**
   backdrop) and `grid` (per-slide `{x0, x1, top, bottom}` override). Each
   block = ONE primitive + a region hint + params; unknown
   primitive/param/slot fails loud (the error lists the accepted names).
-  - Primitives (20): `spine_card`, `phase_column`, `chevron_strip`,
+  - Primitives (22): `spine_card`, `phase_column`, `chevron_strip`,
     `chevron_band`, `kpi_card`, `takeaway_band`, `takeaway_pill`,
     `numbered_badge`, `badge_row`, `container_with_inner_cards`,
     `stadium_row`, `icon_chip`, `lead_in`, `title_and_subtitle`,
     `styled_table`, `text`, `equal_columns`, `chip`, `flow_arrow`,
-    `hbar`.
+    `chip_flow_row`, `chip_flow_connector`, `hbar`.
   - `chip` = rounded pale card with a bold navy title and optional 10.5 pt
     sub line — the building block for source-faithful architecture and
     service-topology slides (service cards, integration tiles, rule chips).
+    `center: true` anchors the title+sub block on the chip's vertical middle
+    (the flow-row look); the default keeps the legacy top-leaning layout.
   - `flow_arrow` = thin straight connector between chips: right-pointing
     when the region gives `w`, down-pointing when it gives `h` (muted by
     default). Chips + flow_arrows re-create an architecture diagram with
-    explicit connectors instead of a chevron strip.
+    explicit connectors instead of a chevron strip. For sequence rows,
+    prefer `chip_flow_row` — hand-placed `flow_arrow`s cannot keep the
+    row contract (their size is fixed while the region fractions drift).
+  - `chip_flow_row` = a sequence row in ONE primitive: an ordered
+    `items` list (`{title, sub?}`) laid out on ONE line of chips
+    separated by exact, equal arrow `gap`s (default 0.42 in), each gap
+    carrying a right-pointing arrow horizontally centered in the gap and
+    vertically centered on the chip height, never overlapping a shape —
+    the rendering contract in one line: one line, equal gaps, arrows
+    centered, no overlap. `widths` = per-item relative width weights
+    (default equal); `arrows: false` keeps the same rhythm without arrow
+    shapes (target rows of vertical connectors); `as` registers the row
+    so `chip_flow_connector` can attach. Fails loud (build-time
+    ComposeError/ValueError) when a gap could not hold its arrow clear of
+    both chips (< ~0.38 in with the default 0.30 in arrow) — bad inputs
+    never reach the deck.
+  - `chip_flow_connector` = the down arrow between two registered rows:
+    `{"from": "<row>", "chip": <i>, "to": "<row>"}` places a down arrow at
+    the from-row chip's horizontal center, top edge a fixed 0.06 in below
+    the upper row's bottom and bottom edge 0.06 in above the lower row's
+    top — it cannot touch either shape by construction. Fails loud when
+    either row is missing/unplaced, the chip index is out of range, the
+    vertical gap is too small, or the center would land in a gap of the
+    to-row instead of on a chip.
   - `hbar` = palette-colored horizontal breakdown bar (bold label left,
     bar scaled `value/vmax`, bold count right; `color` = named palette or
     6-hex) — use for “répartition” rows; pick one ladder color per row,
@@ -353,9 +378,17 @@ without it stops with a reminder instead of failing mysteriously.
    a. Geometry lint (scripts/lint_geometry.py) - shape overlaps (hard
       error; sub-0.08" "kissing" slivers warn), off-canvas bleed and
       content-span drift (warnings - bleed can be template design),
-      row/column alignment, equal gaps and baselines (warnings), minimum
+      row/column alignment, equal gaps and baselines (warnings - shapes
+      strictly contained in a bigger shape are excluded from the
+      clustering: an inner text box is not a row element), minimum
       label size 9 pt (hard error - the 7 pt chevron-band failure class),
-      estimated text overflow (warning), title-block clearance (hard
+      text overflow (hard error - a general visual control: every text
+      frame is measured against the shape that visually owns it,
+      estimated text height at its font sizes vs shape height, per shape
+      and per slide, using the shape's real text insets and per-paragraph
+      leading; table cells are judged per cell against their row height;
+      frames carrying inherited run sizes are exempt - the estimate is
+      defined only for explicit sizes), title-block clearance (hard
       error - the resolved title bbox must not intersect any horizontal
       band, rule, subtitle line or the logo zone, nor any layout
       furniture: the rotated-'S' watermark freeform is a no-go zone, the
